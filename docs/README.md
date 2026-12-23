@@ -17,6 +17,7 @@ from another computer.
 | Screen and backlight | working, landscape, for a tablet lying on its left side |
 | Slideshow | working, starts by itself after a restart |
 | Preparing large photos from `photo-input` | working, including iPhone photos (HEIC) |
+| Weather forecast on the slideshow | working |
 | Desktop (XFCE) | working |
 | VNC through SSH | working over Wi-Fi and USB |
 | SSH | working: `user@TABLET-IP` (Wi-Fi), `user@172.16.42.1` (USB cable) |

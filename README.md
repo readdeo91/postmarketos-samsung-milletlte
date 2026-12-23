@@ -11,6 +11,7 @@ working touchscreen, so it gives a tablet with a broken digitizer a second life.
 - Shows a full-screen photo slideshow without a login or touch input, and starts it
   again by itself after a restart
 - Shows the time, the date and when each photo was taken
+- Shows a small weather forecast, if you set a town
 - Scales down large photos and converts iPhone photos by itself
 - Provides a light XFCE desktop (Wayland, labwc) underneath the slideshow
 - Can be controlled remotely over SSH and VNC. VNC is reachable only through SSH.
@@ -122,11 +123,17 @@ example `INTERVAL=30`. Then close the slideshow and start it again.
 | `CLOCK` | `yes` | Time and date in the bottom right corner |
 | `PHOTO_DATE` | `yes` | Date the photo was taken, bottom left, if the file has one |
 | `EFFECTS` | none | One or more, in quotes: `wipe`, `blinds` and `tiles` run at about 10 to 12 pictures per second. `fade`, `crossfade`, `slide` and `zoom` are choppy, at 2 to 4, unless the [graphics chip](#graphics-chip-experimental) is on |
+| `WEATHER_PLACE` | none | Town for the weather forecast in the bottom left corner, for example `WEATHER_PLACE=Budapest`, or a position like `47.50,19.04` |
+| `WEATHER_SIZE` | 72 | Size of the forecast in percent. At 72 it is 432 pixels wide |
 | `EFFECT_NAME` | `no` | Show the name of the last effect in the top left corner |
 | `TRANSITION` | 1 | Seconds an effect takes |
 | `REOPEN_HOURS` | 12 | Close and reopen the viewer after this many hours. New photos in `photo-input` are prepared then |
 | `MAX_SIZE` | 1920 | Longest side of prepared photos, in pixels |
 | `PHOTO_QUALITY` | 100 | JPG quality of prepared photos |
+
+The forecast shows the rest of today by the hour and 7 days below it. It comes from
+[Open-Meteo](https://open-meteo.com), which needs no account and is free for private use.
+The tablet sends them the town or position you set and asks again every 30 minutes.
 
 `/etc/photoframe.conf` works too, but the file above wins if both set the same thing.
 

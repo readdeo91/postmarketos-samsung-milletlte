@@ -21,6 +21,8 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GLib, Gtk, Pango, PangoCairo
 
+from weather import Weather
+
 KINDS = (".jpg", ".jpeg", ".png", ".webp")
 REVEALS = ("wipe", "blinds", "tiles")       # these repaint only what changes
 KNOWN = ("fade", "crossfade", "slide", "zoom") + REVEALS
@@ -235,6 +237,8 @@ class Slideshow(Gtk.Window):
         if wanted("CLOCK", "yes"):
             self.update_clock()
             GLib.timeout_add_seconds(1, self.update_clock)
+        self.weather = Weather(os.environ.get("WEATHER_PLACE", ""))
+        GLib.timeout_add_seconds(2, self.update_weather)
         self.load()
 
     def leave(self, code):
@@ -360,6 +364,11 @@ class Slideshow(Gtk.Window):
             self.queue_draw()
         return True
 
+    def update_weather(self):
+        if self.weather.changed():
+            self.queue_draw()
+        return bool(self.weather.place)
+
     def on_draw(self, _, cr):
         now = time.monotonic()
         done = 1
@@ -379,6 +388,7 @@ class Slideshow(Gtk.Window):
                 self.paint_text(cr, self.coming.label, "left", 2 * done - 1)
             else:
                 self.paint_text(cr, self.photo.label, "left")
+        self.paint_text(cr, self.weather.picture, "corner")
         self.paint_text(cr, self.clock, "right")
         self.paint_text(cr, self.name, "top")
         return True
@@ -413,8 +423,11 @@ class Slideshow(Gtk.Window):
     def paint_text(self, cr, surface, place, alpha=1):
         if not surface or alpha <= 0:
             return
-        x = self.size[0] - MARGIN - surface.get_width() if place == "right" else MARGIN
-        y = MARGIN if place == "top" else self.size[1] - MARGIN - surface.get_height()
+        margin = MARGIN // 2 if place == "corner" else MARGIN
+        x = self.size[0] - margin - surface.get_width() if place == "right" else margin
+        y = margin if place == "top" else self.size[1] - margin - surface.get_height()
+        if place == "left" and self.weather.picture:
+            y -= self.weather.picture.get_height()
         cr.set_source_surface(surface, x, y)
         cr.paint_with_alpha(alpha)
 

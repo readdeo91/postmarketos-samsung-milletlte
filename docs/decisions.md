@@ -78,6 +78,16 @@ faster than full pictures. Measured on the tablet without the graphics chip:
   an effect to save power. Steps then take about 0.2 s instead of 0.07 s. Forcing full
   speed was not tried, because it would use more power and make the tablet warmer.
 
+## Weather: Open-Meteo instead of idokep.hu
+The owner asked for data from idokep.hu. Its server refuses requests from programs (error
+403), and no official data offer or widget was found, so it is not used and the block was
+not worked around. Open-Meteo gives hourly and daily forecasts without an account, free
+for private use, and must be named as the source. That is why its name is in the picture.
+
+`weather.py` draws its own icons, so no extra package or font is needed. If more than 12
+hours of the day are left, it shows every second one. Without internet the last forecast
+stays, and it tries again every 3 minutes.
+
 ## Prepared photos: JPG, and no copies of small ones
 Measured on the tablet with three test pictures, 1920 pixels wide:
 

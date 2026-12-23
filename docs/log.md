@@ -338,3 +338,6 @@
     complete new photo after it.
   - For the timing the tablet's desktop was restarted on the processor, so the graphics
     chip test ended. The slideshow uses all seven effects for now.
+- **Weather forecast added** to both slideshows, bottom left: the rest of today by the hour
+  and 7 days. The owner wanted idokep.hu, but its server refuses programs, so it uses
+  Open-Meteo ([decisions.md](decisions.md)). Checked on the tablet with live data.

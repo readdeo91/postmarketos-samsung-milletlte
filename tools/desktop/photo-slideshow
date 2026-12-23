@@ -14,6 +14,8 @@ while :; do
 		TRANSITION=1                            # seconds an effect takes
 		CLOCK=yes                               # time and date, bottom right
 		PHOTO_DATE=yes                          # date taken, bottom left
+		WEATHER_PLACE=                          # town for the forecast, bottom left
+		WEATHER_SIZE=72                         # size of the forecast, in percent
 		EFFECT_NAME=no                          # name of the effect, top left
 		REOPEN_HOURS=12                         # close and open again (twice a day)
 		INPUT_DIR=$HOME/photo-input             # photos to prepare, see photo-import.py

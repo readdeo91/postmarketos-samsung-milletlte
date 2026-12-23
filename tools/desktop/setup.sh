@@ -49,6 +49,7 @@ for f in photodesktop-session photodesktop-start photo-slideshow; do
 done
 put 644 user photo-slideshow.py $H/.local/bin/photo-slideshow.py
 put 644 user photo-import.py $H/.local/bin/photo-import.py
+put 644 user weather.py $H/.local/bin/weather.py
 put 644 user photo-slideshow.desktop $H/.config/autostart/photo-slideshow.desktop
 put 755 user photo-slideshow.desktop $H/Desktop/photo-slideshow.desktop
 put 644 user xfce4-power-manager.xml $H/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml
