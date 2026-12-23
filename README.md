@@ -167,7 +167,7 @@ timetable. The data comes from [BKK](https://opendata.bkk.hu/data-sources) (CC B
 scp .env user@TABLET-IP:.config/photoframe.env
 ```
 
-The tablet sends BKK your point and key every 30 seconds.
+The tablet sends BKK your point and key once a minute.
 
 `/etc/photoframe.conf` works too, but the file above wins if both set the same thing.
 

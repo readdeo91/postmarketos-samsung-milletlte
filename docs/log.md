@@ -367,3 +367,29 @@
   [photoframe-slideshow](https://github.com/readdeo91/photoframe-slideshow), with a config
   file. The tablet still runs the version from this repository. It will switch over when
   the transitions work there.
+- **All 501 GL Transitions measured** on the graphics chip, in 26 minutes
+  ([gl-transitions-benchmark.md](gl-transitions-benchmark.md)). `measure-effects.py` now
+  draws each moment three times and also gives the average. 168 effects reach 30 pictures
+  per second or more, which is smooth on the screen too.
+- **Transitions built into photoframe-slideshow.** The processor and the graphics chip
+  version are one program there. It uses the chip if there is one and falls back to simple
+  transitions if not.
+  - Effects under 30 pictures per second were measured again at smaller sizes, and the
+    largest size that is still smooth was chosen.
+  - All 499 then ran once on the tablet's screen, in 15 minutes, without an error and with
+    steady memory use. 21 stayed below 12 pictures per second and were left out.
+  - `LightningFlash` and `PaperPlane` seemed to reach over 100 pictures per second. That
+    was wrong: single pictures take over a second, and the chip gives up on them. In a
+    longer run both managed about 1 per second. They were left out too.
+- **New slideshow installed on the tablet** next to the old one, in
+  `~/.local/share/photoframe-slideshow`, with two icons on the desktop:
+
+  | Icon | Settings in `~/.config/photoframe-slideshow` | Shows |
+  |---|---|---|
+  | Photo frame | `config.toml` | `/srv/photos`, 5 minutes per photo, all transitions |
+  | Photo frame demo | `demo.toml` | wallpapers from `~/photoframe-demo`, 5 seconds per photo, names of the effects |
+
+  Both were opened with a double click over VNC and closed with Esc. After a restart the
+  tablet runs without the graphics chip, so both then use the simple transitions. The old
+  slideshow still starts by itself.
+- **Departures once a minute** instead of every 30 seconds, in both slideshows.

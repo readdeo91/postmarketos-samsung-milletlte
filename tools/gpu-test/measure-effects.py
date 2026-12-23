@@ -4,8 +4,10 @@
 Usage: measure-effects.py DEVICE RESULTS [NAME...]
 NAME/2 draws at half the width and height, with photos reduced as much, NAME/3 at a third.
 Run it again to continue; effects that are already in RESULTS are skipped. Each line has
-the name, ok or the problem, pictures per second at the slowest moment, and the seconds
-it took to prepare. Effects slower than 2.5 pictures per second are not measured further. DEVICE is for example /dev/dri/renderD128.
+the name, ok or the problem, pictures per second at the slowest moment, the seconds it
+took to prepare, and pictures per second over the whole effect. An effect slower than 2.5
+pictures per second is not measured further, because the chip gives up on very long
+drawings. DEVICE is for example /dev/dri/renderD128.
 """
 import ctypes as C
 import os
@@ -18,7 +20,7 @@ from PIL import Image, ImageChops, ImageStat
 import gltransitions
 
 WIDTH, HEIGHT, TURN = 1280, 800, 3      # as seen by the viewer; the panel is upright
-MOMENTS = (0, 0.15, 0.3, 0.5, 0.7, 0.85, 1)
+MOMENTS = (0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1)
 P, I, U, F = C.c_void_p, C.c_int, C.c_uint, C.c_float
 
 
@@ -129,10 +131,13 @@ def worker(device, names):
             ready = time.monotonic() - begun
             for moment in MOMENTS:
                 gl.glUniform1f(progress, moment)
-                before = time.monotonic()
-                gl.glDrawArrays(5, 0, 4)
-                gl.glFinish()
-                spent.append(time.monotonic() - before)
+                tries = []
+                while len(tries) < 3 and sum(tries) < 0.25:
+                    before = time.monotonic()
+                    gl.glDrawArrays(5, 0, 4)
+                    gl.glFinish()
+                    tries.append(time.monotonic() - before)
+                spent.append(sorted(tries)[(len(tries) - 1) // 2])
                 if spent[-1] > 0.4:
                     break       # far too slow; the chip may even have given up on it
                 if moment in (0, 1):
@@ -151,11 +156,12 @@ def worker(device, names):
                 verdict = "too slow"
             elif max(away) > 6:
                 verdict = f"does not {'start' if away[0] > 6 else 'end'} with the plain photo"
-            print(name, verdict, f"{1 / max(spent):.1f}", f"{ready:.2f}", sep="\t", flush=True)
+            print(name, verdict, f"{1 / max(spent):.1f}", f"{ready:.2f}",
+                  f"{len(spent) / sum(spent):.1f}", sep="\t", flush=True)
             if error or spent[-1] > 1:
                 sys.exit(1)     # go on with a fresh start
         except (ValueError, OSError) as problem:
-            print(name, " ".join(str(problem).split())[:150], "0", "0", sep="\t", flush=True)
+            print(name, " ".join(str(problem).split())[:150], "0", "0", "0", sep="\t", flush=True)
 
 
 def main(device, results, names):
@@ -180,7 +186,7 @@ def main(device, results, names):
                 current = None
             code = run.wait()
             if current:         # it stopped in the middle of this one
-                file.write(f"{current}\tstopped the test program ({code})\t0\t0\n")
+                file.write(f"{current}\tstopped the test program ({code})\t0\t0\t0\n")
                 left.remove(current)
             elif code and left and len(known) == 0 and file.tell() == 0:
                 sys.exit("the test program does not start")

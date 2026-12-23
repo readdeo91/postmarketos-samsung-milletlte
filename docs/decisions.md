@@ -93,7 +93,8 @@ stays, and it tries again every 3 minutes.
 everything near a point in one request. The other official source, GTFS-realtime, sends
 the whole city each time and needs the timetable next to it.
 
-- **Every 30 seconds.** BKK updates its data every 10 seconds at most often and asks for no
+- **Once a minute.** It was every 30 seconds at first. The minutes left are counted down
+  in between without asking. BKK updates its data every 10 seconds at most often and asks for no
   more than one request in 5 seconds.
 - **Each line and destination once, from its nearest stop.** Otherwise a tram would fill
   several lines of the list with neighbouring stops.

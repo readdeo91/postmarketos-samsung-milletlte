@@ -247,6 +247,12 @@ GL Transitions with the desktop and the slideshow on the chip, 2 seconds per eff
 Drawn at full size, the last four in the list above reached only 0.5 to 2.4 pictures per
 second.
 
+The speed of all 501 effects is in [gl-transitions-benchmark.md](gl-transitions-benchmark.md).
+
+The [photoframe-slideshow](https://github.com/readdeo91/photoframe-slideshow) repository
+uses this to play 476 of them. Its list `photoframe/effects.tsv` says how small each one is
+drawn. Every effect was run once on the tablet's screen for it.
+
 With a VNC viewer connected, effects run at only about half to a third of these speeds,
 because every picture is copied for the viewer.
 

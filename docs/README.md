@@ -17,6 +17,7 @@ from another computer.
 | Screen and backlight | working, landscape, for a tablet lying on its left side |
 | Slideshow | working, starts by itself after a restart |
 | Preparing large photos from `photo-input` | working, including iPhone photos (HEIC) |
+| New slideshow with all transitions | installed, started with two icons on the desktop |
 | Weather forecast on the slideshow | working |
 | Clock in the style of two KDE desktop widgets | working |
 | Public transport departures in Budapest | working, needs a key from BKK |

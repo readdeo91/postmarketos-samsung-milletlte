@@ -21,7 +21,7 @@ from gi.repository import Pango, PangoCairo
 from weather import DIM, WHITE, ask, panel
 
 ADDRESS = "https://futar.bkk.hu/api/query/v1/ws/otp/api/where/arrivals-and-departures-for-location"
-EVERY = 30              # seconds between updates
+EVERY = 60              # seconds between updates
 AGAIN = 60              # after a failure
 REFUSED = 5 * 60        # while the key is not approved yet
 OLD = 5 * 60            # without news for this long, nothing is shown
