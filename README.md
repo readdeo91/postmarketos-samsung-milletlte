@@ -4,9 +4,17 @@ Runs [postmarketOS](https://postmarketos.org) on the Samsung Galaxy Tab 4 8.0 LT
 (**SM-T335**, codename `milletlte`) and turns it into a photo frame. It needs no
 working touchscreen, so it gives a tablet with a broken digitizer a second life.
 
+## The slideshow
+
 ![The slideshow with the clock, weather forecast and departures](docs/images/slideshow.jpg)
 
 *Photo: "Evening Glow" by Ian Hex, from the KDE wallpapers (LGPLv3).*
+
+The photos come with a clock, a weather forecast and the next departures nearby, each of
+them optional. The slideshow now also has its own repository,
+[photoframe-slideshow](https://github.com/readdeo91/photoframe-slideshow), for use on other
+Linux devices. New features go there. The setup here still installs the version in
+[tools/desktop](tools/desktop).
 
 ![The tablet's desktop over VNC, showing its system information](docs/images/desktop-vnc.png)
 

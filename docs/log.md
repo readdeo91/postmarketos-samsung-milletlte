@@ -363,3 +363,7 @@
   heaviest effects still fit in the graphics chip's memory. With the owner's key the live
   data then worked too. The list now shows the next three departures of each line instead
   of two, and metro lines by their full name (M3, not 3).
+- **The slideshow got its own repository**,
+  [photoframe-slideshow](https://github.com/readdeo91/photoframe-slideshow), with a config
+  file. The tablet still runs the version from this repository. It will switch over when
+  the transitions work there.
