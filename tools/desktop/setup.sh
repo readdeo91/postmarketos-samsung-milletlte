@@ -31,7 +31,7 @@ echo "3/5 Downloading and installing the desktop"
 tries=0
 until apk update && apk add labwc wayvnc seatd seatd-openrc xfce4 xfce4-terminal thunar \
 	mousepad ristretto adwaita-icon-theme font-dejavu wlr-randr grim xwayland \
-	dbus-x11 htop fastfetch; do
+	dbus-x11 htop fastfetch py3-gobject3 py3-cairo py3-pillow; do
 	tries=$((tries + 1))
 	[ $tries -ge 3 ] && die "the download failed"
 	sleep 5
@@ -47,10 +47,14 @@ done
 for f in photodesktop-session photodesktop-start photo-slideshow; do
 	put 755 user $f $H/.local/bin/$f
 done
+put 644 user photo-slideshow.py $H/.local/bin/photo-slideshow.py
 put 644 user photo-slideshow.desktop $H/.config/autostart/photo-slideshow.desktop
 put 755 user photo-slideshow.desktop $H/Desktop/photo-slideshow.desktop
 put 644 user xfce4-power-manager.xml $H/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml
-put 644 user /usr/share/xfce4/labwc/labwc-rc.xml $H/.config/xfce4/labwc/rc.xml
+# Hide the mouse pointer when the slideshow opens; moving the mouse shows it again
+sed 's|^</labwc_config>|  <windowRules>\n    <windowRule title="Photo slideshow"><action name="HideCursor"/></windowRule>\n  </windowRules>\n&|' \
+	/usr/share/xfce4/labwc/labwc-rc.xml > rc.xml
+put 644 user rc.xml $H/.config/xfce4/labwc/rc.xml
 layout=${2:-$(sed -n 's/^XKB_DEFAULT_LAYOUT=//p' $H/.config/xfce4/labwc/environment 2>/dev/null)}
 sed "s/^XKB_DEFAULT_LAYOUT=.*/XKB_DEFAULT_LAYOUT=${layout:-us}/" /usr/share/xfce4/labwc/labwc-environment > environment
 put 644 user environment $H/.config/xfce4/labwc/environment

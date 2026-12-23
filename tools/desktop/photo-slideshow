@@ -1,24 +1,28 @@
 #!/bin/sh
 # Full-screen photo slideshow on the desktop. Esc, q or a double click closes it.
-PHOTO_DIR=/srv/photos
-INTERVAL=20
-[ -r /etc/photoframe.conf ] && . /etc/photoframe.conf
-dir=${XDG_RUNTIME_DIR:-/tmp}
-exec 9>"$dir/photo-slideshow.lock"
+# This starts photo-slideshow.py and opens it again when needed.
+here=$(dirname "$(readlink -f "$0")")
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/photo-slideshow.lock"
 flock -n 9 || exit 0
-printf 'ESC quit 10\nq quit 10\nMBTN_LEFT_DBL quit 10\n' > "$dir/photo-slideshow.keys"
 while :; do
-	# Rescan every pass so new photos appear without a restart
-	find "$PHOTO_DIR" -type f ! -name '.*' \( -iname '*.jpg' -o -iname '*.jpeg' \
-		-o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null | shuf -n 200 > "$dir/photos.m3u"
-	[ -s "$dir/photos.m3u" ] || { sleep 5; continue; }
-	mpv --no-config --vo=wlshm --fullscreen --no-audio --no-osc --osd-level=0 \
-		--really-quiet --hwdec=no --cursor-autohide=1000 --input-default-bindings=no \
-		--input-conf="$dir/photo-slideshow.keys" \
-		--image-display-duration="$INTERVAL" --playlist="$dir/photos.m3u" 9>&-
+	# Settings: the defaults, then the tablet's file, then the user's own file
+	(
+		set -a
+		PHOTO_DIR=/srv/photos
+		INTERVAL=20                             # seconds per photo
+		EFFECTS=                                # any of: fade crossfade slide zoom (slow)
+		TRANSITION=1                            # seconds an effect takes
+		CLOCK=yes                               # time and date, bottom right
+		PHOTO_DATE=yes                          # date taken, bottom left
+		EFFECT_NAME=no                          # name of the effect, top left
+		REOPEN_HOURS=12                         # close and open again (twice a day)
+		[ -r /etc/photoframe.conf ] && . /etc/photoframe.conf
+		[ -r "$HOME/.config/photoframe.conf" ] && . "$HOME/.config/photoframe.conf"
+		exec python3 "$here/photo-slideshow.py" 9>&-
+	)
 	case $? in
-		10) exit 0 ;;
-		0) ;;
-		*) sleep 5 ;;
+		10) exit 0 ;;   # closed by hand
+		11) ;;          # planned restart
+		*) sleep 5 ;;   # no photos yet, or something failed
 	esac
 done
