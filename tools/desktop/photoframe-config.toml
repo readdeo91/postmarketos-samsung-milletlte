@@ -1,0 +1,17 @@
+# Settings of the photo frame. Remove the # in front of a line to use it. All settings:
+# ~/.local/share/photoframe-slideshow/config.example.toml
+
+[photos]
+folder = "/srv/photos"
+input_folder = "~/photo-input"      # large and iPhone photos go here
+# minutes = 5
+
+[transitions]
+# effects = "all"
+
+[widgets]
+# weather = true
+# departures = true
+
+[weather]
+# place = "Budapest"

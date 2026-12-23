@@ -390,6 +390,22 @@
   | Photo frame demo | `demo.toml` | wallpapers from `~/photoframe-demo`, 5 seconds per photo, names of the effects |
 
   Both were opened with a double click over VNC and closed with Esc. After a restart the
-  tablet runs without the graphics chip, so both then use the simple transitions. The old
-  slideshow still starts by itself.
+  tablet runs without the graphics chip, so both then use the simple transitions.
 - **Departures once a minute** instead of every 30 seconds, in both slideshows.
+- **Switched over to the new slideshow.** "Photo frame" now starts by itself
+  (`~/.config/autostart/photo-frame.desktop`). The old autostart entry and the old icon were
+  removed. The old program stays in `~/.local/bin`, but nothing starts it.
+  - Tested on the tablet with the graphics chip switched off for the slideshow, as after a
+    restart: it falls back to `wipe`, `blinds` and `tiles`, at 30 to 90 pictures per second.
+- **The setup installs the new slideshow.** `setup.sh` calls the new
+  `install-slideshow.sh`, which downloads photoframe-slideshow and its effects, adds the
+  icon and the autostart entry, and removes those of the old slideshow. Run alone, without
+  `sudo`, it updates the slideshow and keeps the settings.
+  - Tested on the tablet in an empty home folder: first install, update, and no network
+    (it stops and changes nothing). Then used for the real installation.
+  - Restarting the desktop showed that the slideshow starts by itself, on the graphics chip.
+    Not tried: a restart of the whole tablet, and the complete `setup.sh`.
+  - The files of the old slideshow stay in `tools/desktop`, only for comparing speeds with
+    `eff.sh`. The graphics chip test scripts now expect the new slideshow.
+- **Order of the transitions:** it was random already, each once before any repeats. The
+  last one of a round can no longer come first in the next.

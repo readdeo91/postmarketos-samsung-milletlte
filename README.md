@@ -11,10 +11,9 @@ working touchscreen, so it gives a tablet with a broken digitizer a second life.
 *Photo: "Evening Glow" by Ian Hex, from the KDE wallpapers (LGPLv3).*
 
 The photos come with a clock, a weather forecast and the next departures nearby, each of
-them optional. The slideshow now also has its own repository,
-[photoframe-slideshow](https://github.com/readdeo91/photoframe-slideshow), for use on other
-Linux devices. New features go there. The setup here still installs the version in
-[tools/desktop](tools/desktop).
+them optional. The slideshow has its own repository,
+[photoframe-slideshow](https://github.com/readdeo91/photoframe-slideshow), and also runs on
+other Linux devices. The setup here installs it from there.
 
 ![The tablet's desktop over VNC, showing its system information](docs/images/desktop-vnc.png)
 
@@ -119,7 +118,7 @@ Replace `TABLET-IP` with the tablet's address, or use `172.16.42.1` over USB.
 | Add photos | See [Adding photos](#adding-photos) |
 | Open the desktop remotely (TigerVNC) | `vncviewer -via user@TABLET-IP 127.0.0.1:0` |
 | Close the slideshow | Esc, `q` or a double click |
-| Start it again | "Photo slideshow" icon on the desktop |
+| Start it again | "Photo frame" icon on the desktop |
 | Change the slideshow settings | See [Slideshow settings](#slideshow-settings) |
 
 The screen is set up for a tablet lying on its left side. The guide explains how to
@@ -127,49 +126,28 @@ turn it the other way.
 
 ### Slideshow settings
 
-Put any of these in `~/.config/photoframe.conf` on the tablet, one per line, for
-example `INTERVAL=30`. Then close the slideshow and start it again.
+The settings are in `~/.config/photoframe-slideshow/config.toml` on the tablet. Close the
+slideshow and start it again after a change. The
+[slideshow's README](https://github.com/readdeo91/photoframe-slideshow#settings) explains
+all of them: time per photo, transitions, clock, weather forecast and departures.
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `INTERVAL` | 20 | Seconds per photo |
-| `CLOCK` | `yes` | Time and date in the bottom right corner. `desktop` shows a large day name, date, time and the days of the week at the top instead, with [fonts you add yourself](docs/decisions.md#desktop-clock-drawn-again-instead-of-running-the-widgets) |
-| `CLOCK_SIZE` | 67 | Size of the `desktop` clock in percent |
-| `PHOTO_DATE` | `yes` | Date the photo was taken, bottom left, if the file has one |
-| `EFFECTS` | none | One or more, in quotes: `wipe`, `blinds` and `tiles` run at about 10 to 12 pictures per second. `fade`, `crossfade`, `slide` and `zoom` are choppy, at 2 to 4, unless the [graphics chip](#graphics-chip-experimental) is on |
-| `WEATHER_PLACE` | none | Town for the weather forecast in the bottom left corner, for example `WEATHER_PLACE=Budapest`, or a position like `47.50,19.04` |
-| `WEATHER_SIZE` | 72 | Size of the forecast in percent. At 72 it is 432 pixels wide |
-| `BKK_RADIUS` | 300 | Show departures from stops up to this many metres away, see [below](#public-transport-in-budapest) |
-| `BKK_SIZE` | 100 | Size of the departures in percent. At 100 they are 484 pixels wide |
-| `EFFECT_NAME` | `no` | Show the name of the last effect in the top left corner |
-| `TRANSITION` | 1 | Seconds an effect takes |
-| `REOPEN_HOURS` | 12 | Close and reopen the viewer after this many hours. New photos in `photo-input` are prepared then |
-| `MAX_SIZE` | 1920 | Longest side of prepared photos, in pixels |
-| `PHOTO_QUALITY` | 100 | JPG quality of prepared photos |
-
-The forecast shows the rest of today by the hour and 7 days below it. It comes from
-[Open-Meteo](https://open-meteo.com), which needs no account and is free for private use.
-The tablet sends them the town or position you set and asks again every 30 minutes.
-
-### Public transport in Budapest
-
-The bottom right corner can show the next departures near a point in Budapest: line,
-destination, stop and the minutes left for the next three. White times are live, grey ones come from the
-timetable. The data comes from [BKK](https://opendata.bkk.hu/data-sources) (CC BY 4.0).
-
-1. Request a key at [opendata.bkk.hu/keys](https://opendata.bkk.hu/keys). BKK has to
-   approve it before it works.
-2. Copy `.env.example` to `.env` and fill in the key and your point. Git ignores `.env`,
-   so neither of them can end up in the repository by accident.
-3. Copy it to the tablet, then close the slideshow and start it again:
+The departures need a key from BKK. Copy `.env.example` to `.env`, fill in the key and your
+point, and copy it to the tablet. Git ignores `.env`, so it cannot end up in the repository
+by accident.
 
 ```bash
-scp .env user@TABLET-IP:.config/photoframe.env
+scp .env user@TABLET-IP:.config/photoframe-slideshow/.env
 ```
 
-The tablet sends BKK your point and key once a minute.
+To update the slideshow later:
 
-`/etc/photoframe.conf` works too, but the file above wins if both set the same thing.
+```bash
+scp -r tools/desktop user@TABLET-IP:setup
+```
+
+```bash
+ssh user@TABLET-IP sh setup/install-slideshow.sh
+```
 
 ## Adding photos
 
@@ -213,7 +191,7 @@ This happens each time the slideshow opens, so at the latest at its planned reop
 after 12 hours. To do it right away:
 
 ```bash
-ssh user@TABLET-IP python3 .local/bin/photo-import.py
+ssh user@TABLET-IP 'cd .local/share/photoframe-slideshow && python3 -m photoframe.importer'
 ```
 
 ### Removing photos
@@ -234,7 +212,7 @@ The tablet's graphics chip (Adreno 305) is **off by default**, and the setup scr
 not turn it on. It can be tried in a temporary system that starts from memory. A restart
 brings the normal system back.
 
-| Slideshow effect | Processor (normal) | Graphics chip (test) |
+| Effect of the first versions | Processor (normal) | Graphics chip (test) |
 |---|---|---|
 | fade | about 3 pictures per second | 38 on average |
 | crossfade | 2 to 3 | 34 |
@@ -247,10 +225,12 @@ In short, on the PC:
 2. Run `sh tools/gpu-test/build.sh backup/boot`.
 3. Restart the tablet with Volume Down held, then run
    `fastboot boot images/gpu-test/gpu-test.img`.
-4. Optional: run `sh tools/gpu-test/get-effects.sh` for 12 more effects, such as a photo
-   that develops like an instant picture or a turning book page.
-5. Copy `images/gpu-test/gpu` to `/tmp/` on the tablet, then run `check.sh` (as root),
-   `desk.sh` and `chip.sh` there.
+4. Copy `images/gpu-test/gpu` to `/tmp/` on the tablet, then run `check.sh` (as root) and
+   `desk.sh` there.
+
+The slideshow then uses the chip by itself. With `effects = "all"` in its settings it plays
+476 transitions, such as a photo that develops like an instant picture or a turning book
+page.
 
 **[docs/gpu.md](docs/gpu.md)** has the exact commands and explains how it works, what to
 expect, what can go wrong and what a permanent version would need.

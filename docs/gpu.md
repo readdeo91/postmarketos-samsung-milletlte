@@ -73,7 +73,9 @@ The desktop is started with these settings (`desk.sh` does it):
 
 ### The slideshow
 
-`photo-slideshow-chip.py` has the same features and settings as the normal slideshow
+`photo-slideshow-chip.py` was the first version for the chip. The
+[photoframe-slideshow](https://github.com/readdeo91/photoframe-slideshow) that the setup
+installs now works the same way. The first version has the settings of the old slideshow
 but draws with OpenGL ES. It skips the effects `wipe`, `blinds` and `tiles`. It turns
 each photo once, when loading it, and tells the desktop so
 (`wl_surface.set_buffer_transform`). The desktop then does not have to turn anything
@@ -130,7 +132,7 @@ ssh user@172.16.42.1 'cd /boot && tar -cf - vmlinuz initramfs extlinux *.dtb' | 
 sh tools/gpu-test/build.sh backup/boot
 ```
 
-For the GL Transitions effects, also run this:
+For the 12 GL Transitions in the first version of the slideshow (`chip.sh gl`), also run this:
 
 ```bash
 sh tools/gpu-test/get-effects.sh
@@ -187,19 +189,21 @@ ssh user@172.16.42.1 'sh /tmp/gpu/desk.sh'
 
 `/dev/dri/renderD128` in the output shows that the desktop uses the chip.
 
-**8. Start the slideshow on the chip.** It needs at least two photos and an `EFFECTS`
-line in `~/.config/photoframe.conf`, for example `EFFECTS="fade crossfade slide zoom"`.
-The script shows the speed of each effect after 45 seconds. The slideshow keeps running.
+**8. Watch the slideshow.** It starts together with the desktop and uses the chip by
+itself. For the transitions, set `effects = "all"` or `"twelve"` in
+`~/.config/photoframe-slideshow/config.toml` on the tablet, then close the slideshow and
+start it again.
+
+The results below come from `photo-slideshow-chip.py`, the first version for the chip. To
+repeat them, put `EFFECTS="fade crossfade slide zoom"` in `~/.config/photoframe.conf` and
+run this. It closes the normal slideshow and shows the speed of each effect after 45
+seconds:
 
 ```bash
 ssh user@172.16.42.1 'sh /tmp/gpu/chip.sh'
 ```
 
-To see the 12 GL Transitions one after another, each with its name:
-
-```bash
-ssh user@172.16.42.1 'sh /tmp/gpu/chip.sh gl'
-```
+With `chip.sh gl` it plays the 12 chosen GL Transitions instead, each with its name.
 
 ## Going back
 

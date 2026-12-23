@@ -31,7 +31,7 @@ echo "3/5 Downloading and installing the desktop"
 tries=0
 until apk update && apk add labwc wayvnc seatd seatd-openrc xfce4 xfce4-terminal thunar \
 	mousepad ristretto adwaita-icon-theme font-dejavu wlr-randr grim xwayland \
-	dbus-x11 htop fastfetch py3-gobject3 py3-cairo py3-pillow libheif-tools; do
+	dbus-x11 gtk+3.0 htop fastfetch py3-gobject3 py3-cairo py3-pillow libheif-tools; do
 	tries=$((tries + 1))
 	[ $tries -ge 3 ] && die "the download failed"
 	sleep 5
@@ -40,20 +40,14 @@ done
 echo "4/5 Settings"
 getent group seat >/dev/null || addgroup -S seat
 addgroup user seat
-for d in .local .local/bin .config .config/autostart .config/xfce4 .config/xfce4/labwc \
-	.config/xfce4/xfconf .config/xfce4/xfconf/xfce-perchannel-xml Desktop photo-input; do
+for d in .local .local/bin .config .config/xfce4 .config/xfce4/labwc \
+	.config/xfce4/xfconf .config/xfce4/xfconf/xfce-perchannel-xml; do
 	install -d -o user -g user "$H/$d"
 done
-for f in photodesktop-session photodesktop-start photo-slideshow; do
+for f in photodesktop-session photodesktop-start; do
 	put 755 user $f $H/.local/bin/$f
 done
-put 644 user photo-slideshow.py $H/.local/bin/photo-slideshow.py
-put 644 user photo-import.py $H/.local/bin/photo-import.py
-put 644 user weather.py $H/.local/bin/weather.py
-put 644 user deskclock.py $H/.local/bin/deskclock.py
-put 644 user departures.py $H/.local/bin/departures.py
-put 644 user photo-slideshow.desktop $H/.config/autostart/photo-slideshow.desktop
-put 755 user photo-slideshow.desktop $H/Desktop/photo-slideshow.desktop
+su user -c 'HOME=/home/user sh ./install-slideshow.sh' || die "the slideshow was not installed"
 put 644 user xfce4-power-manager.xml $H/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml
 # Hide the mouse pointer when the slideshow opens; moving the mouse shows it again
 sed 's|^</labwc_config>|  <windowRules>\n    <windowRule title="Photo slideshow"><action name="HideCursor"/></windowRule>\n  </windowRules>\n&|' \

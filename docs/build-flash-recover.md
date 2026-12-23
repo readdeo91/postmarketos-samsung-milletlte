@@ -117,22 +117,15 @@ Photos (JPG, PNG or WebP) go in `/srv/photos`:
 `scp FOLDER/* user@TABLET-IP:/srv/photos/`
 
 New photos appear by themselves while the slideshow runs. It repeats without closing,
-apart from a planned reopen every 12 hours. The settings are listed in the main
-README. The user's `~/.config/photoframe.conf` wins over `/etc/photoframe.conf` and
-needs no `sudo`.
+apart from a planned reopen every 12 hours. The settings are in
+`~/.config/photoframe-slideshow/config.toml`, see the main README.
 
-Large photos and iPhone photos go in `~/photo-input` instead. `photo-import.py` prepares
-them each time the slideshow opens. Its messages are in `/var/log/photodesktop.log`.
+Large photos and iPhone photos go in `~/photo-input` instead. They are prepared each time
+the slideshow opens. Its messages are in `/var/log/photodesktop.log`.
 
-To add this to a tablet that was set up earlier, without running the whole setup again:
-
-```bash
-scp tools/desktop/photo-slideshow tools/desktop/*.py user@TABLET-IP:.local/bin/
-```
-
-```bash
-ssh -t user@TABLET-IP 'mkdir -p photo-input && sudo apk add libheif-tools'
-```
+`install-slideshow.sh` in the `setup` folder installs only the slideshow, or updates it. On
+a tablet that was set up earlier it also removes the old slideshow's icon and autostart
+entry. The old settings in `~/.config/photoframe.conf` are not taken over, only the BKK key.
 
 The desktop slideshow ignores `ROTATE`, because the whole screen is turned instead.
 To change the direction, create

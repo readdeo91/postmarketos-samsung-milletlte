@@ -5,7 +5,7 @@ b=~/.local/bin; cd /tmp/gpu; cp -p $b/photodesktop-session session.orig
 sed -e 's|^export WLR_RENDERER=pixman|export WLR_RENDERER=gles2 WLR_DRM_DEVICES=/dev/dri/card0 WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128 LD_PRELOAD=/tmp/gpu/gbmfix.so|' -e '/LIBGL_ALWAYS_SOFTWARE/d' session.orig > session.gpu
 diff session.orig session.gpu; l=$(wc -l < /var/log/photodesktop.log); old=$(pgrep -x labwc)
 cp session.gpu $b/.s && chmod 755 $b/.s && mv $b/.s $b/photodesktop-session; kill $old
-i=0; until new=$(pgrep -x labwc) && [ "$new" != "$old" ] && pgrep -f "^python3 $b/photo-slideshow.py" >/dev/null; do i=$((i+1)); [ $i -gt 30 ] && break; sleep 1; done
+i=0; until new=$(pgrep -x labwc) && [ "$new" != "$old" ] && pgrep -f photoframe.viewer >/dev/null; do i=$((i+1)); [ $i -gt 30 ] && break; sleep 1; done
 cp -p session.orig $b/.s && mv $b/.s $b/photodesktop-session; cmp session.orig $b/photodesktop-session && echo "saved settings restored"
 echo "desktop: old $old, new $(pgrep -x labwc), after $i s"; sleep 4
 grep -E "renderD|msm_dri|libgallium" /proc/$(pgrep -x labwc)/maps | awk '{print $6}' | sort -u
