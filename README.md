@@ -8,7 +8,8 @@ working touchscreen, so it gives a tablet with a broken digitizer a second life.
 
 ## What it does
 
-- Shows a full-screen photo slideshow without a login or touch input
+- Shows a full-screen photo slideshow without a login or touch input, and starts it
+  again by itself after a restart
 - Provides a light XFCE desktop (Wayland, labwc) underneath the slideshow
 - Can be controlled remotely over SSH and VNC. VNC is reachable only through SSH.
 - Adds the hardware description that postmarketOS and
@@ -23,6 +24,7 @@ and Linux 6.16.12.
 | Feature | State |
 |---|---|
 | Boot from internal storage | Works |
+| System upgrade (`apk upgrade`) | Works, tested on 2026-12-23 |
 | Screen and backlight | Works, using the bootloader's screen setup (`simpledrm`) |
 | Wi-Fi | Works |
 | Charging | Works |
@@ -98,7 +100,7 @@ Replace `TABLET-IP` with the tablet's address, or use `172.16.42.1` over USB.
 
 | Task | How |
 |---|---|
-| Add photos (JPG, PNG, WebP) | `scp photos/* user@TABLET-IP:/srv/photos/` |
+| Add photos | See [Adding photos](#adding-photos) |
 | Open the desktop remotely (TigerVNC) | `vncviewer -via user@TABLET-IP 127.0.0.1:0` |
 | Close the slideshow | Esc, `q` or a double click |
 | Start it again | "Photo slideshow" icon on the desktop |
@@ -106,6 +108,48 @@ Replace `TABLET-IP` with the tablet's address, or use `172.16.42.1` over USB.
 
 The screen is set up for a tablet lying on its left side. The guide explains how to
 turn it the other way.
+
+## Adding photos
+
+Photos live in `/srv/photos` on the tablet. The slideshow shows **JPG, PNG and WebP**
+files, including those in subfolders, in random order. Other formats are skipped.
+
+**1. Copy them from your computer.** Enter the tablet password when asked:
+
+```bash
+scp ~/Pictures/frame/* user@TABLET-IP:/srv/photos/
+```
+
+To copy a whole folder, use `scp -r`. A file manager that supports SFTP also works:
+open `sftp://user@TABLET-IP/srv/photos`.
+
+**2. Wait for the next round, or restart the slideshow.** New photos appear once the
+current round of up to 200 photos has finished. To see them right away, press Esc over
+VNC and open "Photo slideshow" on the desktop.
+
+### Large photos and iPhone photos
+
+The screen is only 1280x800, and big files take longer to open on this tablet. This
+makes smaller JPG copies in `frame-photos` and leaves the originals alone. It also
+converts iPhone HEIC photos and turns sideways ones upright. It needs ImageMagick 7,
+with HEIC support for iPhone photos:
+
+```bash
+mkdir -p frame-photos
+magick mogrify -path frame-photos -auto-orient -resize '1280x1280>' -quality 85 -format jpg ~/Pictures/frame/*
+scp frame-photos/* user@TABLET-IP:/srv/photos/
+```
+
+### Removing photos
+
+List them, then delete the ones you no longer want. Deleted photos cannot be restored:
+
+```bash
+ssh user@TABLET-IP ls /srv/photos
+ssh user@TABLET-IP rm /srv/photos/PHOTO.jpg
+```
+
+Landscape photos fill the most space. Portrait photos get black bars at the sides.
 
 ## Security
 
@@ -127,8 +171,6 @@ turn it the other way.
 ## Known limitations
 
 - Nobody has repeated the whole installation from a fresh copy of this repository.
-- It is not confirmed yet that the desktop starts by itself after a restart.
-- `apk upgrade` on the tablet has not been tested.
 - Heavy web pages are slow.
 
 ## Credits

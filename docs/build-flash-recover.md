@@ -114,5 +114,10 @@ side), then log out of the desktop.
 
 ## Add programs
 
-`sudo apk add NAME` on the tablet. `sudo apk upgrade` has not been tested. It can
-replace the kernel and the Wi-Fi calibration file, see [log.md](log.md).
+`sudo apk add NAME` on the tablet.
+
+## Update the tablet (tested)
+
+`sudo apk update`, then `sudo apk upgrade`, then restart. An upgrade can replace the
+kernel and the Wi-Fi calibration file. If Wi-Fi gets worse afterwards, see
+[log.md](log.md).

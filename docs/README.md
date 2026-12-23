@@ -15,20 +15,20 @@ from another computer.
 | Bootloader (lk2nd) in BOOT | working |
 | Linux in USERDATA | working; Android and the old files are gone |
 | Screen and backlight | working, landscape, for a tablet lying on its left side |
-| Slideshow | working with two test pictures, own photos not added yet |
+| Slideshow | working, starts by itself after a restart |
 | Desktop (XFCE) | working |
 | VNC through SSH | working over Wi-Fi and USB |
 | SSH | working: `user@TABLET-IP` (Wi-Fi), `user@172.16.42.1` (USB cable) |
 | Wi-Fi | working, reconnects after a restart |
 | Charging | working |
+| System upgrade (`apk upgrade`) | working |
 | BadWolf browser, htop, fastfetch | installed and working |
 | Touch, cellular | switched off on purpose |
 | Graphics acceleration | not available, the processor draws everything |
 
 Not tested yet:
-- whether the desktop starts by itself after a restart
-- a full system upgrade (`apk upgrade`)
 - going back to Android
+- a full build and install from a fresh copy of the repository
 
 `TABLET-IP` is the address the router gives the tablet. It can change.
 

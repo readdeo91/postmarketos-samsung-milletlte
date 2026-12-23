@@ -222,3 +222,6 @@
 - Published under the MIT license at
   <https://github.com/readdeo91/postmarketos-samsung-milletlte>. Parts taken from
   other projects keep their own licenses.
+- **The owner ran `apk update` and `apk upgrade` and restarted the tablet.**
+  Everything works, and the slideshow starts by itself. This also confirms the fix
+  for the start-up list.
