@@ -247,6 +247,9 @@ GL Transitions with the desktop and the slideshow on the chip, 2 seconds per eff
 Drawn at full size, the last four in the list above reached only 0.5 to 2.4 pictures per
 second.
 
+With a VNC viewer connected, effects run at only about half to a third of these speeds,
+because every picture is copied for the viewer.
+
 Not tested: large real photos with the chip, running for days, and other graphics
 programs.
 

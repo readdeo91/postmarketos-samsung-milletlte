@@ -4,6 +4,10 @@ Runs [postmarketOS](https://postmarketos.org) on the Samsung Galaxy Tab 4 8.0 LT
 (**SM-T335**, codename `milletlte`) and turns it into a photo frame. It needs no
 working touchscreen, so it gives a tablet with a broken digitizer a second life.
 
+![The slideshow with the clock, weather forecast and departures](docs/images/slideshow.jpg)
+
+*Photo: "Evening Glow" by Ian Hex, from the KDE wallpapers (LGPLv3).*
+
 ![The tablet's desktop over VNC, showing its system information](docs/images/desktop-vnc.png)
 
 ## What it does
