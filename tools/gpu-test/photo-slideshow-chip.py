@@ -24,6 +24,7 @@ from gi.repository import Gdk, GLib, Pango, PangoCairo
 
 import gltransitions
 import deskclock
+from departures import Departures
 from weather import Weather
 
 KINDS = (".jpg", ".jpeg", ".png", ".webp")
@@ -476,6 +477,9 @@ class Slideshow:
         GLib.timeout_add_seconds(1, self.unstick)
         self.weather, self.forecast = Weather(os.environ.get("WEATHER_PLACE", "")), None
         GLib.timeout_add_seconds(2, self.update_weather)
+        self.departures, self.board = Departures(), None
+        if self.departures.on:
+            GLib.timeout_add_seconds(2, self.update_departures)
         self.load()
 
     def leave(self, code):
@@ -633,6 +637,13 @@ class Slideshow:
             self.draw()
         return bool(self.weather.place)
 
+    def update_departures(self):
+        if self.departures.changed():
+            self.free(self.board)
+            self.board = from_cairo(self.departures.picture) if self.departures.picture else None
+            self.draw()
+        return True
+
     def unstick(self):
         """The desktop's request can get lost, for example while windows change."""
         if self.waiting and (self.again or self.started or self.photo.zoom):
@@ -670,6 +681,7 @@ class Slideshow:
             else:
                 self.draw_text(self.photo.label, "left")
         self.draw_text(self.forecast, "corner")
+        self.draw_text(self.board, "board")
         self.draw_text(self.clock, "middle" if self.desk_clock else "right")
         self.draw_text(self.name, "top")
         self.waiting = time.monotonic()
@@ -693,13 +705,15 @@ class Slideshow:
     def draw_text(self, picture, place, alpha=1):
         if not picture or alpha <= 0:
             return
-        margin = MARGIN // 2 if place == "corner" else MARGIN
-        x = self.size[0] - margin - picture.size[0] if place == "right" else margin
+        margin = MARGIN // 2 if place in ("corner", "board") else MARGIN
+        x = self.size[0] - margin - picture.size[0] if place in ("right", "board") else margin
         if place == "middle":
             x = (self.size[0] - picture.size[0]) // 2
         y = margin if place in ("top", "middle") else self.size[1] - margin - picture.size[1]
         if place == "left" and self.forecast:
             y -= self.forecast.size[1]
+        if place == "board" and self.clock and not self.desk_clock:
+            y -= self.clock.size[1] + MARGIN // 2
         self.chip.draw(picture, x=x, y=y, light=alpha, blend=True)
 
 

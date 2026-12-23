@@ -21,5 +21,5 @@ python3 tools/make-test-image.py "$boot" $out/$name-gpu.dtb $out/gpu-test.img \
 	photoframe.test=2 cma=128M msm.vram=64m || exit 1
 # Everything the tablet needs in /tmp/gpu
 mkdir -p $out/gpu && cp $out/gbmfix.so tools/gpu-test/*.sh tools/gpu-test/*.py \
-	tools/desktop/weather.py tools/desktop/deskclock.py $out/gpu/ &&
+	tools/desktop/weather.py tools/desktop/deskclock.py tools/desktop/departures.py $out/gpu/ &&
 	rm $out/gpu/build.sh $out/gpu/get-effects.sh && echo "Ready: $out/gpu-test.img and the folder $out/gpu"

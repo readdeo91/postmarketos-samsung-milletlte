@@ -12,6 +12,7 @@ working touchscreen, so it gives a tablet with a broken digitizer a second life.
   again by itself after a restart
 - Shows the time, the date and when each photo was taken
 - Shows a small weather forecast, if you set a town
+- Shows the next public transport departures nearby, in Budapest
 - Scales down large photos and converts iPhone photos by itself
 - Provides a light XFCE desktop (Wayland, labwc) underneath the slideshow
 - Can be controlled remotely over SSH and VNC. VNC is reachable only through SSH.
@@ -126,6 +127,8 @@ example `INTERVAL=30`. Then close the slideshow and start it again.
 | `EFFECTS` | none | One or more, in quotes: `wipe`, `blinds` and `tiles` run at about 10 to 12 pictures per second. `fade`, `crossfade`, `slide` and `zoom` are choppy, at 2 to 4, unless the [graphics chip](#graphics-chip-experimental) is on |
 | `WEATHER_PLACE` | none | Town for the weather forecast in the bottom left corner, for example `WEATHER_PLACE=Budapest`, or a position like `47.50,19.04` |
 | `WEATHER_SIZE` | 72 | Size of the forecast in percent. At 72 it is 432 pixels wide |
+| `BKK_RADIUS` | 300 | Show departures from stops up to this many metres away, see [below](#public-transport-in-budapest) |
+| `BKK_SIZE` | 100 | Size of the departures in percent. At 100 they are 484 pixels wide |
 | `EFFECT_NAME` | `no` | Show the name of the last effect in the top left corner |
 | `TRANSITION` | 1 | Seconds an effect takes |
 | `REOPEN_HOURS` | 12 | Close and reopen the viewer after this many hours. New photos in `photo-input` are prepared then |
@@ -135,6 +138,24 @@ example `INTERVAL=30`. Then close the slideshow and start it again.
 The forecast shows the rest of today by the hour and 7 days below it. It comes from
 [Open-Meteo](https://open-meteo.com), which needs no account and is free for private use.
 The tablet sends them the town or position you set and asks again every 30 minutes.
+
+### Public transport in Budapest
+
+The bottom right corner can show the next departures near a point in Budapest: line,
+destination, stop and the minutes left for the next three. White times are live, grey ones come from the
+timetable. The data comes from [BKK](https://opendata.bkk.hu/data-sources) (CC BY 4.0).
+
+1. Request a key at [opendata.bkk.hu/keys](https://opendata.bkk.hu/keys). BKK has to
+   approve it before it works.
+2. Copy `.env.example` to `.env` and fill in the key and your point. Git ignores `.env`,
+   so neither of them can end up in the repository by accident.
+3. Copy it to the tablet, then close the slideshow and start it again:
+
+```bash
+scp .env user@TABLET-IP:.config/photoframe.env
+```
+
+The tablet sends BKK your point and key every 30 seconds.
 
 `/etc/photoframe.conf` works too, but the file above wins if both set the same thing.
 

@@ -19,6 +19,7 @@ from another computer.
 | Preparing large photos from `photo-input` | working, including iPhone photos (HEIC) |
 | Weather forecast on the slideshow | working |
 | Clock in the style of two KDE desktop widgets | working |
+| Public transport departures in Budapest | working, needs a key from BKK |
 | Desktop (XFCE) | working |
 | VNC through SSH | working over Wi-Fi and USB |
 | SSH | working: `user@TABLET-IP` (Wi-Fi), `user@172.16.42.1` (USB cable) |

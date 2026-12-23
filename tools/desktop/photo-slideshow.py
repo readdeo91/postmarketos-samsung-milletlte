@@ -22,6 +22,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GLib, Gtk, Pango, PangoCairo
 
 import deskclock
+from departures import Departures
 from weather import Weather
 
 KINDS = (".jpg", ".jpeg", ".png", ".webp")
@@ -241,6 +242,9 @@ class Slideshow(Gtk.Window):
             GLib.timeout_add_seconds(1, self.update_clock)
         self.weather = Weather(os.environ.get("WEATHER_PLACE", ""))
         GLib.timeout_add_seconds(2, self.update_weather)
+        self.departures = Departures()
+        if self.departures.on:
+            GLib.timeout_add_seconds(2, self.update_departures)
         self.load()
 
     def leave(self, code):
@@ -374,6 +378,20 @@ class Slideshow(Gtk.Window):
             self.queue_draw()
         return bool(self.weather.place)
 
+    def update_departures(self):
+        before = self.departures.picture
+        if self.departures.changed():
+            for picture in (before, self.departures.picture):
+                if picture:         # only this corner, a full picture takes much longer
+                    self.queue_draw_area(*self.corner(picture), picture.get_width(), picture.get_height())
+        return True
+
+    def corner(self, picture):
+        """Where the departures go: bottom right, above the clock if that is there too."""
+        x, y = (size - MARGIN // 2 - own for size, own in
+                zip(self.size, (picture.get_width(), picture.get_height())))
+        return x, y - (self.clock.get_height() + MARGIN // 2 if self.clock and not self.desk_clock else 0)
+
     def on_draw(self, _, cr):
         now = time.monotonic()
         done = 1
@@ -394,6 +412,9 @@ class Slideshow(Gtk.Window):
             else:
                 self.paint_text(cr, self.photo.label, "left")
         self.paint_text(cr, self.weather.picture, "corner")
+        if self.departures.picture:
+            cr.set_source_surface(self.departures.picture, *self.corner(self.departures.picture))
+            cr.paint()
         self.paint_text(cr, self.clock, "middle" if self.desk_clock else "right")
         self.paint_text(cr, self.name, "top")
         return True

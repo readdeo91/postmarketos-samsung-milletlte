@@ -357,3 +357,9 @@
 - **Desktop clock added** to both slideshows (`CLOCK=desktop`), in the style of the owner's
   two KDE widgets ([decisions.md](decisions.md)). It needs about 0.05 s of drawing once a
   minute, and the effects stayed about as fast as before.
+- **Public transport departures added** to both slideshows, bottom right
+  ([decisions.md](decisions.md)). Tested on the PC and the tablet with a stand-in for BKK's
+  server that answers in the documented format, on the PC also with a refused key. The
+  heaviest effects still fit in the graphics chip's memory. With the owner's key the live
+  data then worked too. The list now shows the next three departures of each line instead
+  of two, and metro lines by their full name (M3, not 3).

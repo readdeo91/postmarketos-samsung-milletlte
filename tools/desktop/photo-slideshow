@@ -17,6 +17,10 @@ while :; do
 		PHOTO_DATE=yes                          # date taken, bottom left
 		WEATHER_PLACE=                          # town for the forecast, bottom left
 		WEATHER_SIZE=72                         # size of the forecast, in percent
+		BKK_KEY=                                # departures in Budapest, see README
+		BKK_PLACE=                              # around this point: latitude,longitude
+		BKK_RADIUS=300                          # stops up to this many metres away
+		BKK_SIZE=100                            # size of the departures, in percent
 		EFFECT_NAME=no                          # name of the effect, top left
 		REOPEN_HOURS=12                         # close and open again (twice a day)
 		INPUT_DIR=$HOME/photo-input             # photos to prepare, see photo-import.py
@@ -24,6 +28,7 @@ while :; do
 		PHOTO_QUALITY=100                       # JPG quality after preparing
 		[ -r /etc/photoframe.conf ] && . /etc/photoframe.conf
 		[ -r "$HOME/.config/photoframe.conf" ] && . "$HOME/.config/photoframe.conf"
+		[ -r "$HOME/.config/photoframe.env" ] && . "$HOME/.config/photoframe.env"     # private, from .env
 		# In the background: the slideshow finds the new photos while it runs
 		( python3 "$here/photo-import.py" 9>&- & )
 		exec python3 "$here/photo-slideshow.py" 9>&-

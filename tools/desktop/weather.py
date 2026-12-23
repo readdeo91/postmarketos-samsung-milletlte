@@ -115,10 +115,7 @@ def draw(data, name, now):
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, math.ceil(width * SCALE), math.ceil(height * SCALE))
     cr = cairo.Context(surface)
     cr.scale(SCALE, SCALE)
-    for x, y, start in ((width - 14, 14, -90), (width - 14, height - 14, 0), (14, height - 14, 90), (14, 14, 180)):
-        cr.arc(x, y, 14, math.radians(start), math.radians(start + 90))
-    cr.set_source_rgba(0.05, 0.08, 0.13, 0.6)
-    cr.fill()
+    panel(cr, width, height, 14)
     top = EDGE / 2
     for row in (hours, week):
         if not row:
@@ -138,6 +135,14 @@ def draw(data, name, now):
     write(cr, " · ".join(part for part in (name, "Weather data by Open-Meteo.com") if part),
           width / 2, height - FOOT - 5, 12.5, DIM)
     return surface
+
+
+def panel(cr, width, height, r):
+    """The dark, see-through background with round corners."""
+    for x, y, start in ((width - r, r, -90), (width - r, height - r, 0), (r, height - r, 90), (r, r, 180)):
+        cr.arc(x, y, r, math.radians(start), math.radians(start + 90))
+    cr.set_source_rgba(0.05, 0.08, 0.13, 0.6)
+    cr.fill()
 
 
 def write(cr, words, middle, top, size, colour):

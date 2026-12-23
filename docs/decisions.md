@@ -88,6 +88,21 @@ for private use, and must be named as the source. That is why its name is in the
 hours of the day are left, it shows every second one. Without internet the last forecast
 stays, and it tries again every 3 minutes.
 
+## Departures: BKK's FUTÁR API
+`departures.py` uses the call `arrivals-and-departures-for-location`, which returns
+everything near a point in one request. The other official source, GTFS-realtime, sends
+the whole city each time and needs the timetable next to it.
+
+- **Every 30 seconds.** BKK updates its data every 10 seconds at most often and asks for no
+  more than one request in 5 seconds.
+- **Each line and destination once, from its nearest stop.** Otherwise a tram would fill
+  several lines of the list with neighbouring stops.
+- **Old data disappears.** Without an answer for 5 minutes the list is hidden, because wrong
+  departure times are worse than none.
+- **Key and point are private.** The point is close to someone's home. Both are only in
+  `.env` on the PC and `~/.config/photoframe.env` on the tablet. Error messages never
+  contain the web address, because the key is part of it.
+
 ## Desktop clock: drawn again instead of running the widgets
 The owner uses two KDE Plasma widgets on the PC, "Modern Clock" by Prayag Jain and "Petik"
 by zayronxio, and wanted them on the tablet. They only run inside Plasma, which is far too

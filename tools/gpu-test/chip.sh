@@ -6,7 +6,7 @@ grep -q photoframe.test=2 /proc/cmdline || { echo "not test 2"; exit; }
 l=$(pgrep -x labwc); grep -q renderD128 /proc/$l/maps && echo "desktop on the chip" || { echo "desktop NOT on the chip"; exit; }
 b=~/.local/bin; export XDG_RUNTIME_DIR=/run/photodesktop WAYLAND_DISPLAY=$(basename $(ls /run/photodesktop/wayland-? | head -1))
 for p in $(pgrep -f "^/bin/sh $b/photo-slideshow"); do kill $p; done; pkill -f "^python3 .*photo-slideshow"; sleep 1
-set -a; for f in /etc/photoframe.conf ~/.config/photoframe.conf; do [ -r $f ] && . $f; done; set +a; export PHOTO_STATS=1 PYTHONDONTWRITEBYTECODE=1
+set -a; for f in /etc/photoframe.conf ~/.config/photoframe.conf ~/.config/photoframe.env; do [ -r $f ] && . $f; done; set +a; export PHOTO_STATS=1 PYTHONDONTWRITEBYTECODE=1
 [ -n "$1" ] && export EFFECTS="$1" EFFECT_NAME=yes TRANSITION=2
 setsid nohup sh -c 'while python3 '$b'/photo-import.py & python3 /tmp/gpu/photo-slideshow-chip.py; [ $? = 11 ]; do :; done' > /tmp/gpu/chip.log 2>&1 </dev/null & sleep 5
 v=$(pgrep -f "^python3 /tmp/gpu/photo-slideshow-chip.py"); [ -n "$v" ] || { echo "did not start"; cat /tmp/gpu/chip.log; exit; }
