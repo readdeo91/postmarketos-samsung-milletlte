@@ -74,9 +74,38 @@ The desktop is started with these settings (`desk.sh` does it):
 ### The slideshow
 
 `photo-slideshow-chip.py` has the same features and settings as the normal slideshow
-but draws with OpenGL ES. It turns each photo once, when loading it, and tells the
-desktop so (`wl_surface.set_buffer_transform`). The desktop then does not have to turn
-anything while an effect runs.
+but draws with OpenGL ES. It skips the effects `wipe`, `blinds` and `tiles`. It turns
+each photo once, when loading it, and tells the desktop so
+(`wl_surface.set_buffer_transform`). The desktop then does not have to turn anything
+while an effect runs.
+
+### More effects: GL Transitions
+
+[GL Transitions](https://gl-transitions.com) is an open collection of effects, each one a
+small program for the graphics chip. `get-effects.sh` downloads the 12 that were chosen
+and tested here. They are not part of this repository. Each file names its author and
+license (MIT for these).
+
+`gltransitions.py` adds what the effects expect around them. It turns their coordinates
+for the sideways screen and builds in their standard settings. An effect is prepared
+while the photo before it is still showing, so it starts without a pause. If one does not
+work, the photo changes with a crossfade instead.
+
+In `EFFECTS`, use names from the collection, such as `EFFECTS="PhotoDevelop Snapshot"`, or
+`gl` for all that were downloaded. With `EFFECT_NAME=yes` the name stays in the top left
+corner until the next effect.
+
+Six of the 12 are too slow for this chip at full size. They are drawn 2 to 6 times
+narrower and lower, with photos reduced as much, and then enlarged (`SMALLER` in
+`gltransitions.py`). The photo looks softer during the effect. The sharp one is blended
+in at the start and the end.
+
+To add another effect, put its name in `get-effects.sh`. `measure-effects.py` shows how
+fast it is, and `NAME/2` tries it at half the width and height:
+
+```bash
+ssh user@172.16.42.1 'cd /tmp/gpu && python3 measure-effects.py /dev/dri/renderD128 results.tsv NAME NAME/2; cat results.tsv'
+```
 
 ## Steps
 
@@ -99,6 +128,12 @@ ssh user@172.16.42.1 'cd /boot && tar -cf - vmlinuz initramfs extlinux *.dtb' | 
 
 ```bash
 sh tools/gpu-test/build.sh backup/boot
+```
+
+For the GL Transitions effects, also run this:
+
+```bash
+sh tools/gpu-test/get-effects.sh
 ```
 
 **3. Restart the tablet into the bootloader.** Hold Volume Down while it restarts, until
@@ -160,6 +195,12 @@ The script shows the speed of each effect after 45 seconds. The slideshow keeps 
 ssh user@172.16.42.1 'sh /tmp/gpu/chip.sh'
 ```
 
+To see the 12 GL Transitions one after another, each with its name:
+
+```bash
+ssh user@172.16.42.1 'sh /tmp/gpu/chip.sh gl'
+```
+
 ## Going back
 
 Restart the tablet. If it hangs, hold Power + Volume Down.
@@ -186,6 +227,26 @@ In that 16-minute check there were no crashes or graphics errors. Memory use did
 grow, and the temperature stayed at 46 to 48 °C. The longest pause within an effect was
 0.2 seconds. The whole tablet was about 15% busy.
 
+GL Transitions with the desktop and the slideshow on the chip, 2 seconds per effect:
+
+| Effect | Pictures per second | Drawn at |
+|---|---|---|
+| PerlinDissolve | 32 to 33 | full size |
+| PaperTear | 28 | full size |
+| WaterDrop | 27 | full size |
+| Snapshot | 26 | full size |
+| PhotoDevelop | 25 | full size |
+| BookFlip | 21 | full size |
+| GoldenHour | 18 to 19 | 1/2 width and height |
+| Gallery | 15 to 16 | 1/2 width and height |
+| BokehDissolve | 24 | 1/4 width and height |
+| FrostWipe | 14 to 15 | 1/6 width and height |
+| InkBleed | 12 to 13 | 1/5 width and height |
+| WatercolorDissolve | 9 | 1/6 width and height |
+
+Drawn at full size, the last four in the list above reached only 0.5 to 2.4 pictures per
+second.
+
 Not tested: large real photos with the chip, running for days, and other graphics
 programs.
 
@@ -197,7 +258,7 @@ programs.
 | `DNS: transient error` | Wi-Fi was not ready yet. The script tries again by itself. |
 | `NOT the graphics chip: the processor is drawing` | The driver or firmware did not load. Read the lines above it in `/tmp/gpu/log`. |
 | `gbm_bo_create failed: Invalid argument`, dark screen | The helper `gbmfix.so` was not loaded. |
-| `No space left on device` from a graphics program | The 64 MB block is full. |
+| `No space left on device` from a graphics program, or `graphics error 0x505` from the slideshow | The 64 MB block is full. |
 | `not test 2` | The normal system is running. Start again at step 3. |
 | Tablet frozen or screen black | Hold Power + Volume Down. The normal system starts. |
 

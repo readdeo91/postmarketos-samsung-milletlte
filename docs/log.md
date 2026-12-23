@@ -341,3 +341,14 @@
 - **Weather forecast added** to both slideshows, bottom left: the rest of today by the hour
   and 7 days. The owner wanted idokep.hu, but its server refuses programs, so it uses
   Open-Meteo ([decisions.md](decisions.md)). Checked on the tablet with live data.
+- **12 effects from GL Transitions added** to the graphics chip slideshow, with their names
+  on the screen ([gpu.md](gpu.md)).
+  - I first misunderstood the request and started measuring all 501 effects of the
+    collection. The owner wanted only the 12 that had been suggested. The run was stopped.
+  - Four of the 12 were unusable at full size (0.5 to 2.4 pictures per second) and two were
+    choppy. Drawing them smaller fixed that, at the cost of a softer picture during the
+    effect.
+  - The first start on the tablet froze after the first picture. The likely cause is the
+    chip's 64 MB memory block being full: the next run reported error 0x505, out of
+    memory. Reduced photos are now made without extra copies, and the slideshow goes on
+    after a second if the desktop does not ask for the next picture.

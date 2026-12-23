@@ -22,6 +22,9 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GLib, Pango, PangoCairo
 
+import gltransitions
+from weather import Weather
+
 KINDS = (".jpg", ".jpeg", ".png", ".webp")
 KNOWN = ("fade", "crossfade", "slide", "zoom")
 RESCAN = 30     # seconds between looks for new and deleted photos
@@ -44,7 +47,20 @@ PHOTO_DIR = os.environ.get("PHOTO_DIR", "/srv/photos")
 INTERVAL = number("INTERVAL", 20, 2)
 TRANSITION = min(number("TRANSITION", 1, 0.1), INTERVAL / 2)
 REOPEN = number("REOPEN_HOURS", 12, 0.001) * 3600
-EFFECTS = [e for e in os.environ.get("EFFECTS", "").split() if e in KNOWN]
+
+
+def chosen(names):
+    """The wanted effects: own ones, single GL Transitions, or gl for all of those."""
+    effects, others = [], gltransitions.available()
+    for name in names:
+        if name == "gl":
+            effects += sorted(others)
+        elif name in KNOWN or name in others:
+            effects.append(name)
+    return effects
+
+
+EFFECTS = chosen(os.environ.get("EFFECTS", "").split())
 STATS = "PHOTO_STATS" in os.environ     # print how smooth each effect was
 
 
@@ -144,6 +160,10 @@ def text(lines, right=False):
     cr.stroke_preserve()
     cr.set_source_rgb(1, 1, 1)
     cr.fill()
+    return from_cairo(surface)
+
+
+def from_cairo(surface):
     surface.flush()
     return turned(Image.frombytes("RGBA", (surface.get_width(), surface.get_height()),
                                   bytes(surface.get_data()), "raw", "BGRA", surface.get_stride()))
@@ -176,6 +196,14 @@ def turned(image):
     return Picture(image)
 
 
+def empty(stored):
+    """A picture for the chip to draw into."""
+    picture = Picture.__new__(Picture)
+    picture.size = picture.stored = stored
+    picture.texture = picture.pixels = None
+    return picture
+
+
 def turn(x, y, width, height, full_width, full_height):
     """The same rectangle, on the turned panel."""
     if TURN == 1:
@@ -196,6 +224,12 @@ ONE = b"""precision highp float; varying vec2 a; uniform sampler2D first; unifor
 void main() { gl_FragColor = texture2D(first, a) * light; }"""
 BOTH = b"""precision highp float; varying vec2 a, b; uniform sampler2D first, second; uniform float light;
 void main() { gl_FragColor = mix(texture2D(first, a), texture2D(second, b), light); }"""
+# Reduces a picture by reading every pixel of it, without needing more of the chip's memory
+REDUCE = """precision highp float; varying vec2 a; uniform sampler2D first; const int n = %d;
+void main() { vec4 sum = vec4(0.0);
+  for (int i = 0; i < n; i++) for (int j = 0; j < n; j++)
+    sum += texture2D(first, a + ((vec2(float(i), float(j)) + 0.5) / float(n) - 0.5) / vec2(%d.0, %d.0));
+  gl_FragColor = sum / float(n * n); }"""
 
 
 def pointer(thing):
@@ -257,13 +291,15 @@ class Chip:
                   and egl.eglMakeCurrent(self.display, self.target, self.target, context), "drawing")
         egl.eglSwapInterval(self.display, 0)            # paced by the desktop instead, see request
         self.name = gl.glGetString(0x1F01).decode()
+        self.panel, self.into = panel, U()
+        gl.glGenFramebuffers(1, C.byref(self.into))
         gl.glViewport(0, 0, *panel)
         self.corners = (F * 8)(0, 0, 1, 0, 0, 1, 1, 1)
         gl.glEnableVertexAttribArray(0)
         gl.glVertexAttribPointer(0, 2, 0x1406, 0, 0, self.corners)
         gl.glBlendFunc(1, 0x0303)
         gl.glClearColor(0, 0, 0, 1)
-        self.one, self.both = self.program(ONE), self.program(BOTH)
+        self.one, self.both, self.reducers = self.program(ONE), self.program(BOTH), {}
         self.thunk = FRAME_DONE(self.frame_done)
         self.listener = (P * 1)(C.cast(self.thunk, P).value)
 
@@ -277,23 +313,94 @@ class Chip:
         self.egl.eglGetConfigAttrib(self.display, config, which, C.byref(value))
         return value.value
 
-    def program(self, fragment):
+    def program(self, fragment, vertex=VERTEX, first="first", second="second",
+                others=("place", "from_a", "from_b", "light")):
         gl, program, good = self.gl, self.gl.glCreateProgram(), I()
-        for kind, source in ((0x8B31, VERTEX), (0x8B30, fragment)):
+        for kind, source in ((0x8B31, vertex), (0x8B30, fragment)):
             shader = gl.glCreateShader(kind)
             gl.glShaderSource(shader, 1, (C.c_char_p * 1)(source), None)
             gl.glCompileShader(shader)
             gl.glAttachShader(program, shader)
+            gl.glDeleteShader(shader)       # goes together with the program
         gl.glBindAttribLocation(program, 0, b"p")
         gl.glLinkProgram(program)
         gl.glGetProgramiv(program, 0x8B82, C.byref(good))
         self.need(good.value, "shader")
         gl.glUseProgram(program)
         where = {name: gl.glGetUniformLocation(program, name.encode())
-                 for name in ("place", "from_a", "from_b", "first", "second", "light")}
-        gl.glUniform1i(where["first"], 0)
-        gl.glUniform1i(where["second"], 1)
+                 for name in (first, second, *others)}
+        gl.glUniform1i(where[first], 0)
+        gl.glUniform1i(where[second], 1)
         return program, where
+
+    def prepare(self, name, first, second):
+        """Gets a GL Transitions effect ready, so that it can start without a pause."""
+        less = gltransitions.SMALLER.get(name, 1)
+        effect = self.program(gltransitions.source(name, TURN, self.size[0] / self.size[1]),
+                              gltransitions.VERTEX % (b"-1.0" if less == 1 else b"1.0"),
+                              "my_first", "my_second", ("my_part_a", "my_part_b", "progress"))
+        small = []
+        if less > 1:
+            size = [side // less for side in self.panel]
+            small = [self.reduced(first, size, less), self.reduced(second, size, less), empty(size)]
+        effect += (small,)
+        # The first use completes the preparation; the next picture starts by clearing this
+        self.draw_transition(effect, first, (0, 0, 1, 1), second, (0, 0, 1, 1), 0)
+        self.gl.glFlush()
+        return effect
+
+    def drop(self, effect):
+        self.gl.glDeleteProgram(effect[0])
+        for picture in effect[2]:
+            self.free(picture)
+
+    def draw_into(self, picture):
+        """Sends all drawing into a picture, or back to the screen with None."""
+        gl = self.gl
+        if picture:
+            self.bind(0, picture)
+            gl.glBindFramebuffer(0x8D40, self.into)
+            gl.glFramebufferTexture2D(0x8D40, 0x8CE0, 0x0DE1, picture.texture, 0)
+        else:
+            gl.glBindFramebuffer(0x8D40, 0)
+        gl.glViewport(0, 0, *(picture.stored if picture else self.panel))
+
+    def reduced(self, picture, size, less):
+        """A small copy of a picture, without the flicker of skipped pixels."""
+        gl, small = self.gl, empty(size)
+        if less not in self.reducers:       # each reading already averages 2 x 2 pixels
+            self.reducers[less] = self.program((REDUCE % ((less + 1) // 2, *size)).encode())
+        self.draw_into(small)
+        program, where = self.reducers[less]
+        gl.glUseProgram(program)
+        self.bind(0, picture)
+        gl.glUniform4f(where["place"], 0, 0, 1, 1)
+        gl.glUniform4f(where["from_a"], 0, 1, 1, -1)    # pictures are stored from the top
+        gl.glDisable(0x0BE2)
+        gl.glDrawArrays(5, 0, 4)
+        self.draw_into(None)
+        return small
+
+    def draw_transition(self, effect, first, first_part, second, second_part, done):
+        gl, (program, where, small) = self.gl, effect
+        if small:
+            self.draw_into(small[2])
+        gl.glUseProgram(program)
+        self.bind(0, small[0] if small else first)
+        self.bind(1, small[1] if small else second)
+        gl.glUniform4f(where["my_part_a"], *turn(*first_part, 1, 1))
+        gl.glUniform4f(where["my_part_b"], *turn(*second_part, 1, 1))
+        gl.glUniform1f(where["progress"], done)
+        gl.glDisable(0x0BE2)
+        gl.glDrawArrays(5, 0, 4)
+        if small:
+            self.draw_into(None)
+            self.draw(small[2])
+            # The sharp photo gives way at the start and comes back at the end
+            if done < 0.1:
+                self.draw(first, first_part, light=1 - done / 0.1, blend=True, fill=True)
+            elif done > 0.85:
+                self.draw(second, second_part, light=(done - 0.85) / 0.15, blend=True, fill=True)
 
     def bind(self, unit, picture):
         gl = self.gl
@@ -314,7 +421,8 @@ class Chip:
             self.gl.glDeleteTextures(1, C.byref(picture.texture))
             picture.texture = None
 
-    def draw(self, picture, part=(0, 0, 1, 1), x=0, y=0, light=1, second=None, second_part=None, blend=False):
+    def draw(self, picture, part=(0, 0, 1, 1), x=0, y=0, light=1, second=None, second_part=None, blend=False,
+             fill=False):
         """Puts a picture on the screen; with a second one, light is the mix of the two."""
         gl = self.gl
         program, where = self.both if second else self.one
@@ -323,7 +431,7 @@ class Chip:
         if second:
             self.bind(1, second)
             gl.glUniform4f(where["from_b"], *turn(*second_part, 1, 1))
-        width, height = self.size if not blend else picture.size
+        width, height = self.size if fill or not blend else picture.size
         gl.glUniform4f(where["place"], *turn(x / self.size[0], y / self.size[1],
                                              width / self.size[0], height / self.size[1], 1, 1))
         gl.glUniform4f(where["from_a"], *turn(*part, 1, 1))
@@ -355,13 +463,17 @@ class Slideshow:
         self.size = area.width, area.height
         self.deck, self.turn, self.code, self.skipped = Deck(), 0, 0, set()
         self.photo = self.coming = self.started = self.name = self.window = self.chip = None
-        self.due, self.waiting, self.again, self.frames = 0, False, False, []
+        self.effect = None      # the GL Transitions effect in use
+        self.due, self.waiting, self.again, self.frames = 0, 0, False, []
         self.clock, self.clock_text = None, ""
         self.loop = GLib.MainLoop()
         GLib.timeout_add_seconds(max(1, round(REOPEN)), self.leave, 11)
         if wanted("CLOCK", "yes"):
             self.update_clock()
             GLib.timeout_add_seconds(1, self.update_clock)
+        GLib.timeout_add_seconds(1, self.unstick)
+        self.weather, self.forecast = Weather(os.environ.get("WEATHER_PLACE", "")), None
+        GLib.timeout_add_seconds(2, self.update_weather)
         self.load()
 
     def leave(self, code):
@@ -431,6 +543,12 @@ class Slideshow:
             self.load()
         elif photo:
             self.coming = photo
+            if self.chip and photo.effect and photo.effect not in KNOWN:
+                try:
+                    self.effect = self.chip.prepare(photo.effect, self.photo.picture, photo.picture)
+                except (RuntimeError, ValueError, OSError) as problem:
+                    print(f"photo-slideshow: {photo.effect}: {problem}", file=sys.stderr, flush=True)
+                    photo.effect = "crossfade"
             wait = max(0, self.due - time.monotonic())
             GLib.timeout_add(round(wait * 1000), self.switch)
         elif not self.photo:
@@ -446,6 +564,7 @@ class Slideshow:
         self.due = now + INTERVAL
         if self.coming.path == self.photo.path or not os.path.exists(self.coming.path):
             self.coming = None      # the only photo, or deleted in the meantime
+            self.drop_effect()
             GLib.timeout_add(1000, self.load)
             return False
         self.turn += 1
@@ -472,7 +591,13 @@ class Slideshow:
         self.photo, self.coming, self.started, self.frames = self.coming, None, None, []
         self.free(old.picture)
         self.free(old.label)
+        self.drop_effect()
         self.load()
+
+    def drop_effect(self):
+        if self.effect:
+            self.chip.drop(self.effect)
+            self.effect = None
 
     def free(self, picture):
         if self.chip:
@@ -496,15 +621,30 @@ class Slideshow:
             self.draw()
         return True
 
+    def update_weather(self):
+        if self.weather.changed():
+            self.free(self.forecast)
+            self.forecast = from_cairo(self.weather.picture) if self.weather.picture else None
+            self.draw()
+        return bool(self.weather.place)
+
+    def unstick(self):
+        """The desktop's request can get lost, for example while windows change."""
+        if self.waiting and (self.again or self.started or self.photo.zoom):
+            self.draw()
+        return True
+
     def next_frame(self):
-        self.waiting = False
+        self.waiting = 0
         if self.started or self.photo.zoom or self.again:
             self.draw()
 
     def draw(self):
-        if not self.chip or self.waiting:
+        if not self.chip or time.monotonic() - self.waiting < 1:
             self.again = True       # drawn when the desktop asks for the next picture
             return
+        if self.waiting and STATS:
+            print("the desktop did not ask for a picture, going on", flush=True)
         self.again = False
         self.chip.gl.glClear(0x4000)    # nothing of the last picture has to be kept
         now, done = time.monotonic(), 1
@@ -513,7 +653,8 @@ class Slideshow:
         if self.started:
             self.frames.append(now)
             done = (now - self.started) / TRANSITION
-            done = done * done * (3 - 2 * done)     # gentle start and end
+            if not self.effect:     # the others bring their own pace
+                done = done * done * (3 - 2 * done)     # gentle start and end
             self.draw_effect(now, done)
         else:
             self.chip.draw(self.photo.picture, self.photo.part(now))
@@ -523,15 +664,18 @@ class Slideshow:
                 self.draw_text(self.coming.label, "left", 2 * done - 1)
             else:
                 self.draw_text(self.photo.label, "left")
+        self.draw_text(self.forecast, "corner")
         self.draw_text(self.clock, "right")
         self.draw_text(self.name, "top")
-        self.waiting = True
+        self.waiting = time.monotonic()
         self.chip.request()
         self.chip.show()
 
     def draw_effect(self, now, done):
         old, new, chip = self.photo, self.coming, self.chip
-        if new.effect == "fade":
+        if self.effect:
+            chip.draw_transition(self.effect, old.picture, old.part(now), new.picture, new.part(now), done)
+        elif new.effect == "fade":
             shown = old if done < 0.5 else new
             chip.draw(shown.picture, shown.part(now), light=abs(1 - 2 * done))
         elif new.effect == "slide":
@@ -544,8 +688,11 @@ class Slideshow:
     def draw_text(self, picture, place, alpha=1):
         if not picture or alpha <= 0:
             return
-        x = self.size[0] - MARGIN - picture.size[0] if place == "right" else MARGIN
-        y = MARGIN if place == "top" else self.size[1] - MARGIN - picture.size[1]
+        margin = MARGIN // 2 if place == "corner" else MARGIN
+        x = self.size[0] - margin - picture.size[0] if place == "right" else margin
+        y = margin if place == "top" else self.size[1] - margin - picture.size[1]
+        if place == "left" and self.forecast:
+            y -= self.forecast.size[1]
         self.chip.draw(picture, x=x, y=y, light=alpha, blend=True)
 
 

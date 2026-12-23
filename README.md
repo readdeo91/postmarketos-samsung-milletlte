@@ -213,7 +213,9 @@ In short, on the PC:
 2. Run `sh tools/gpu-test/build.sh backup/boot`.
 3. Restart the tablet with Volume Down held, then run
    `fastboot boot images/gpu-test/gpu-test.img`.
-4. Copy `images/gpu-test/gpu` to `/tmp/` on the tablet, then run `check.sh` (as root),
+4. Optional: run `sh tools/gpu-test/get-effects.sh` for 12 more effects, such as a photo
+   that develops like an instant picture or a turning book page.
+5. Copy `images/gpu-test/gpu` to `/tmp/` on the tablet, then run `check.sh` (as root),
    `desk.sh` and `chip.sh` there.
 
 **[docs/gpu.md](docs/gpu.md)** has the exact commands and explains how it works, what to

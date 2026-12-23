@@ -13,4 +13,7 @@ Experimental, and not used by the normal setup. The full guide is
 | `desk.sh` | tablet | restarts the desktop on the chip, once, and times it with `comp.py` |
 | `chip.sh` | tablet | starts `photo-slideshow-chip.py` and times its effects |
 | `photo-slideshow-chip.py` | tablet | the slideshow, drawing on the chip |
+| `get-effects.sh` | PC | downloads 12 effects from GL Transitions |
+| `gltransitions.py` | tablet | prepares those effects for the slideshow |
+| `measure-effects.py` | tablet | tries effects in memory and measures their speed |
 | `eff.sh` | tablet | times the effects of the normal slideshow, for comparison |
