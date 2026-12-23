@@ -1,0 +1,24 @@
+#!/bin/sh
+# Full-screen photo slideshow on the desktop. Esc, q or a double click closes it.
+PHOTO_DIR=/srv/photos
+INTERVAL=20
+[ -r /etc/photoframe.conf ] && . /etc/photoframe.conf
+dir=${XDG_RUNTIME_DIR:-/tmp}
+exec 9>"$dir/photo-slideshow.lock"
+flock -n 9 || exit 0
+printf 'ESC quit 10\nq quit 10\nMBTN_LEFT_DBL quit 10\n' > "$dir/photo-slideshow.keys"
+while :; do
+	# Rescan every pass so new photos appear without a restart
+	find "$PHOTO_DIR" -type f ! -name '.*' \( -iname '*.jpg' -o -iname '*.jpeg' \
+		-o -iname '*.png' -o -iname '*.webp' \) 2>/dev/null | shuf -n 200 > "$dir/photos.m3u"
+	[ -s "$dir/photos.m3u" ] || { sleep 5; continue; }
+	mpv --no-config --vo=wlshm --fullscreen --no-audio --no-osc --osd-level=0 \
+		--really-quiet --hwdec=no --cursor-autohide=1000 --input-default-bindings=no \
+		--input-conf="$dir/photo-slideshow.keys" \
+		--image-display-duration="$INTERVAL" --playlist="$dir/photos.m3u" 9>&-
+	case $? in
+		10) exit 0 ;;
+		0) ;;
+		*) sleep 5 ;;
+	esac
+done

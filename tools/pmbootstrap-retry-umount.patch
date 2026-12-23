@@ -1,0 +1,23 @@
+--- a/pmb/helpers/mount.py	2026-12-01 16:31:20.000000000 +0100
++++ b/pmb/helpers/mount.py	2026-12-23 11:49:10.452029035 +0100
+@@ -1,5 +1,6 @@
+ # Copyright 2023 Oliver Smith
+ # SPDX-License-Identifier: GPL-3.0-or-later
++import time
+ import os
+ from pathlib import Path, PurePath
+ 
+@@ -103,7 +104,12 @@
+ def umount_all(folder: Path) -> None:
+     """Umount all folders that are mounted inside a given folder."""
+     for mountpoint in umount_all_list(folder):
+-        pmb.helpers.run.root(["umount", mountpoint])
++        # Something like a desktop file indexer may use the folder briefly
++        for _ in range(20):
++            pmb.helpers.run.root(["umount", mountpoint], check=False)
++            if not ismount(mountpoint):
++                break
++            time.sleep(0.5)
+         if ismount(mountpoint):
+             raise RuntimeError(f"Failed to umount: {mountpoint}")
+ 

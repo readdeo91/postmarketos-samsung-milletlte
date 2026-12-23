@@ -1,0 +1,27 @@
+pkgname=photoframe
+pkgdesc="Full-screen photo slideshow for touchless tablets"
+pkgver=1
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT"
+arch="noarch"
+options="!check"
+install="$pkgname.post-install"
+depends="mpv openrc coreutils"
+source="
+	photoframe.sh
+	photoframe.initd
+	photoframe.conf
+	"
+
+package() {
+	install -Dm755 "$srcdir"/photoframe.sh "$pkgdir"/usr/bin/photoframe
+	install -Dm755 "$srcdir"/photoframe.initd "$pkgdir"/etc/init.d/photoframe
+	install -Dm644 "$srcdir"/photoframe.conf "$pkgdir"/etc/photoframe.conf
+}
+
+sha512sums="
+65120ccdb3e72efba74042d3172fb6579e9ba5b26c16154ffe10330008640b7aedf3cd3368fb1d12251041e9e7af3ad44490dad4f693e06002c543ce621da464  photoframe.sh
+e296b40cb85653be5936473a9084a8fceb36880e08caea113406cea951f7a946ec56868d65650472989930896f1892770424a358c719113866933bd2f0bcb11c  photoframe.initd
+439a48cc269a6756acefc5582fa5318b2bddec964f6ab7657cfe2c34d575f42527d79c3852e6fb50ce053cad2dd93be289b38cd7ba5772351c099a957485f17b  photoframe.conf
+"

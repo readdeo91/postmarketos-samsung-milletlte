@@ -1,0 +1,13 @@
+[pmbootstrap]
+aports = @PROJECT@/work/cache_git/pmaports
+device = samsung-milletlte
+extra_packages = photoframe
+hostname = photoframe
+is_default_channel = False
+service_manager = openrc
+timezone = UTC
+work = @PROJECT@/work
+
+[providers]
+
+[mirrors]

@@ -1,0 +1,13 @@
+--- a/pmb/core/apk_package.py	2026-12-01 16:31:20.000000000 +0100
++++ b/pmb/core/apk_package.py	2026-12-23 11:30:32.653891972 +0100
+@@ -60,6 +60,10 @@
+             key = apkindex_map.get(line[0])
+             if not key:
+                 continue
++            if key in ret and key in ("provides", "depends"):
++                # Long lists can be split over several lines
++                ret[key] = f"{ret[key]} {line[2:]}".strip()
++                continue
+             if key in ret:
+                 raise RuntimeError(f"Key {key} specified twice in block: {ret}")
+             if key in required_apkindex_keys:

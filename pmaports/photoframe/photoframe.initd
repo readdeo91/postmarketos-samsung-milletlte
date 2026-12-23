@@ -1,0 +1,15 @@
+#!/sbin/openrc-run
+description="Full-screen photo slideshow"
+supervisor=supervise-daemon
+command=/usr/bin/photoframe
+respawn_delay=5
+
+depend() {
+	need localmount
+	after udev-settle bootmisc
+}
+
+start_pre() {
+	# Hide the text cursor and stop the console from blanking the screen
+	printf '\033[?25l\033[9;0]' > /dev/tty1 2>/dev/null || true
+}

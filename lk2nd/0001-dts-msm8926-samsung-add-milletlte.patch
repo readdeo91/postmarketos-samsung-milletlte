@@ -1,0 +1,47 @@
+diff --git a/lk2nd/device/dts/msm8226/msm8926-samsung.dts b/lk2nd/device/dts/msm8226/msm8926-samsung.dts
+index 92feb31..064f7dc 100644
+--- a/lk2nd/device/dts/msm8226/msm8926-samsung.dts
++++ b/lk2nd/device/dts/msm8226/msm8926-samsung.dts
+@@ -4,7 +4,11 @@
+ #include <lk2nd.dtsi>
+ 
+ / {
+-	qcom,msm-id = <0xC808FF01 2 0x10001>;
++	qcom,msm-id = <0xC808FF01 0 0x10001>,
++		      <0xC808FF01 1 0x10001>,
++		      <0xC808FF01 2 0x10001>,
++		      <0xC808FF01 3 0x10001>,
++		      <0xC808FF01 4 0x10001>;
+ };
+ 
+ &lk2nd {
+@@ -32,4 +36,29 @@
+ 			};
+ 		};
+ 	};
++
++	/* rev 0 - 4 */
++	milletlte {
++		model = "Samsung Galaxy Tab 4 8.0 LTE (SM-T335)";
++		compatible = "samsung,milletlte", "samsung,millet";
++		lk2nd,match-bootloader = "T335*";
++
++		lk2nd,dtb-files = "qcom-msm8926-samsung-milletlte";
++
++		gpio-keys {
++			compatible = "gpio-keys";
++			home {
++				lk2nd,code = <KEY_HOME>;
++				gpios = <&tlmm 108 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
++			};
++			down {
++				lk2nd,code = <KEY_VOLUMEDOWN>;
++				gpios = <&tlmm 107 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
++			};
++			up {
++				lk2nd,code = <KEY_VOLUMEUP>;
++				gpios = <&tlmm 106 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
++			};
++		};
++	};
+ };

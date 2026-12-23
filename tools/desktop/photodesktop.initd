@@ -1,0 +1,23 @@
+#!/sbin/openrc-run
+# Starts the XFCE desktop on the tablet's screen without a login, as "user".
+name="photodesktop"
+description="XFCE desktop with photo slideshow and VNC"
+supervisor=supervise-daemon
+command=/home/user/.local/bin/photodesktop-session
+command_user="user:user"
+directory=/home/user
+respawn_delay=5
+respawn_max=10
+respawn_period=300
+output_log=/var/log/photodesktop.log
+error_log=/var/log/photodesktop.log
+
+depend() {
+	need localmount seatd dbus
+	after backlight photoframe
+}
+
+start_pre() {
+	checkpath -d -m 0700 -o user:user /run/photodesktop
+	checkpath -f -m 0640 -o user:user /var/log/photodesktop.log
+}

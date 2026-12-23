@@ -1,0 +1,48 @@
+# Decisions
+
+| Decision | Why |
+|---|---|
+| postmarketOS, not Android | Linux was the request, and the near-identical Wi-Fi model is already supported. Unofficial LineageOS 17.1 is the fallback if the screen or Wi-Fi cannot be made to work. |
+| Internal storage, not microSD | Owner's choice. No card needed, but it erases all data. |
+| lk2nd in the BOOT partition | Samsung's bootloader stays in place, so Download mode should remain available for recovery. lk2nd adds fastboot, used to install Linux. |
+| Linux in the USERDATA partition | It is the largest partition. The modem, EFS and Samsung bootloader partitions are left alone. |
+| Release v26.12, not edge | Stable release. A photo frame should not need frequent repairs. |
+| OpenRC, not systemd | The slideshow's service file is written for OpenRC. |
+| Prebuilt kernel plus own hardware description | Avoids a full kernel build and keeps normal kernel updates working. |
+| mpv drawing directly to the screen | No desktop needed, which suits an old tablet with no touch. **Replaced** when the owner asked for a desktop, see below. |
+| Touch and cellular disabled | The touch layer is broken and could send false touches. Cellular is not needed. |
+| This tablet's own Wi-Fi calibration file | Taken from its Android system partition. It differs from the packaged Wi-Fi model file, which was the first choice and is kept as a fallback. |
+| Flash the bootloader first, alone | Tests the riskiest unknown before any personal data is erased. |
+| Patched private copy of pmbootstrap | Works around a crash without changing the system install. Can go once upstream fixes it. |
+
+## Desktop: XFCE on Wayland (labwc), not on X11
+XFCE is a light, ordinary desktop. The tablet's screen is driven by `simpledrm`,
+which has no graphics acceleration, and screen rotation under X11 looked risky
+there. labwc can rotate and draw using only the processor. The desktop runs as a
+small service (`photodesktop`) that starts without a login. The slideshow became
+a normal full-screen window, so the old `photoframe` service is switched off.
+
+## VNC only through SSH
+VNC itself listens only inside the tablet (`127.0.0.1:5900`) and has no password
+of its own. The only way in is an SSH login, which encrypts everything.
+postmarketOS blocks SSH tunnels by default. `10-photoframe-vnc.conf` allows them
+for `user`, to that one port only.
+
+## Browser: BadWolf
+The owner chose BadWolf. NetSurf was suggested as a lighter first choice and is not
+installed. Raspberry Pi's Chromium was ruled out: it needs Debian's glibc, while
+postmarketOS uses musl, and its tuning is mostly for the Pi's own video chip.
+
+Memory measured on the PC in the isolated x86 copy, 22 seconds after opening the
+page. The tablet's 32-bit versions will differ somewhat.
+
+| Browser | Wikipedia article | openstreetmap.org |
+|---|---|---|
+| NetSurf | 56 MB | 35 MB, layout broken, no map |
+| BadWolf (JavaScript off by default) | 351 MB | 386 MB, layout fine, no map |
+| Vimb | 446 MB | not tested |
+| Firefox ESR | 729 MB | 814 MB, everything works |
+
+The tablet had about 790 MB available with the desktop running. Dillo did not
+open in the test, so it was not measured. Chromium, Falkon, Midori and surf are
+not in this release for the tablet.

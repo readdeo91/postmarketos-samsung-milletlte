@@ -1,0 +1,7 @@
+#!/bin/sh
+# Packages may not ship files in /srv, so create the photo folder here.
+# uid 10000 is the login user, who adds the photos.
+mkdir -p /srv/photos
+chown 10000:10000 /srv/photos
+rc-update -q add photoframe default
+exit 0

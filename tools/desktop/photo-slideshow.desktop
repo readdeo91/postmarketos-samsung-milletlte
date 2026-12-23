@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Photo slideshow
+Comment=Show the photos in /srv/photos full screen
+Exec=/home/user/.local/bin/photo-slideshow
+Icon=image-x-generic
+Terminal=false
+Categories=Graphics;

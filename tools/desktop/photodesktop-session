@@ -1,0 +1,12 @@
+#!/bin/sh
+# Starts XFCE on Wayland (labwc). The tablet has no usable graphics driver,
+# so everything is drawn by the processor (pixman).
+export HOME=${HOME:-/home/user} USER=user LOGNAME=user SHELL=/bin/sh
+export XDG_RUNTIME_DIR=${PHOTODESKTOP_RUNTIME:-/run/photodesktop}
+export WLR_RENDERER=pixman LIBSEAT_BACKEND=${LIBSEAT_BACKEND:-seatd}
+export XDG_CURRENT_DESKTOP=XFCE XDG_SESSION_TYPE=wayland
+export GDK_BACKEND=wayland,x11 QT_QPA_PLATFORM=wayland GSK_RENDERER=cairo
+export LIBGL_ALWAYS_SOFTWARE=1
+cd "$HOME" || exit 1
+conf=$HOME/.config/xfce4/labwc
+exec dbus-run-session -- labwc --config-dir "$conf" --session "$HOME/.local/bin/photodesktop-start"

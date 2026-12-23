@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs inside the desktop: turn the screen, start VNC, then XFCE itself.
+# TRANSFORM is counter-clockwise, so 270 turns the picture to the right.
+TRANSFORM=270
+[ -r "$HOME/.config/photodesktop.conf" ] && . "$HOME/.config/photodesktop.conf"
+out=$(wlr-randr | sed -n '1s/ .*//p')
+wlr-randr --output "$out" --transform "$TRANSFORM"
+# VNC only listens inside the tablet; it is reached through SSH.
+( while :; do wayvnc 127.0.0.1 5900; sleep 3; done ) &
+vnc=$!
+xfce4-session
+kill "$vnc" 2>/dev/null
+pkill -x -u "$(id -u)" wayvnc

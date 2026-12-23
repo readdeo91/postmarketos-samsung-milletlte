@@ -1,2 +1,150 @@
-# postmarketos-samsung-milletlte
-Creatinga photoframe out of on old tablet with postmarketos
+# Linux photo frame on a Samsung Galaxy Tab 4 8.0 LTE
+
+Runs [postmarketOS](https://postmarketos.org) on the Samsung Galaxy Tab 4 8.0 LTE
+(**SM-T335**, codename `milletlte`) and turns it into a photo frame. It needs no
+working touchscreen, so it gives a tablet with a broken digitizer a second life.
+
+![The tablet's desktop over VNC, showing its system information](docs/images/desktop-vnc.png)
+
+## What it does
+
+- Shows a full-screen photo slideshow without a login or touch input
+- Provides a light XFCE desktop (Wayland, labwc) underneath the slideshow
+- Can be controlled remotely over SSH and VNC. VNC is reachable only through SSH.
+- Adds the hardware description that postmarketOS and
+  [lk2nd](https://github.com/msm8916-mainline/lk2nd) need for the LTE model,
+  based on their support for the Wi-Fi model (SM-T330)
+
+## Hardware support
+
+Tested on one SM-T335 with Samsung bootloader `T335XXS1BPL3`, postmarketOS v26.12
+and Linux 6.16.12.
+
+| Feature | State |
+|---|---|
+| Boot from internal storage | Works |
+| Screen and backlight | Works, using the bootloader's screen setup (`simpledrm`) |
+| Wi-Fi | Works |
+| Charging | Works |
+| USB networking | Works |
+| Graphics acceleration | Not available, the processor draws everything |
+| Battery level | Not supported |
+| Touchscreen | Disabled on purpose, not tested |
+| Cellular | Disabled on purpose, not tested |
+| Sound, Bluetooth, cameras | Not tested |
+
+## Before you start
+
+> [!WARNING]
+> Installing this **erases everything on the tablet**, stops Android from starting
+> and permanently trips Samsung's Knox flag. Going back to Android has not been
+> tested. You do this at your own risk.
+
+- Check the model in Download mode (hold Power + Home + Volume Down). It must say
+  **SM-T335**. Other Galaxy Tab 4 models use different pins and memory layouts.
+- Back up the small partitions before installing Linux. `efs` and the modem
+  partitions hold the tablet's identity, including its IMEI. **Never publish them.**
+
+You need a Linux PC with `heimdall`, `fastboot`, `pmbootstrap` 3.13.0, `dtc`,
+`git` and `arm-none-eabi-gcc`.
+
+## Installation
+
+The [full guide](docs/build-flash-recover.md) has the details and what to do when a
+step fails. In short:
+
+1. **Get this repository**, then build the bootloader and the image as described in
+   the guide. Ready-made images are not provided.
+
+   ```bash
+   git clone https://github.com/readdeo91/postmarketos-samsung-milletlte.git
+   ```
+
+2. **Flash the bootloader** from Download mode:
+
+   ```bash
+   heimdall flash --BOOT images/lk2nd-sm-t335.img
+   ```
+
+3. **Back up** partitions from lk2nd, for example `efs`:
+
+   ```bash
+   mkdir -p backup/partitions
+   fastboot fetch efs backup/partitions/efs.img
+   ```
+
+4. **Install Linux.** This erases the tablet and takes several minutes. Do not
+   interrupt it.
+
+   ```bash
+   fastboot flash userdata images/postmarketos-sm-t335.img
+   fastboot reboot
+   ```
+
+5. **Set up Wi-Fi, the desktop and VNC** over the USB cable. The last argument is
+   the keyboard layout.
+
+   ```bash
+   sh tools/prepare-desktop.sh
+   scp -r tools/desktop user@172.16.42.1:setup
+   ssh -t user@172.16.42.1 'sh setup/run.sh "Wi-Fi name" us'
+   ```
+
+   The tablet restarts when it is done.
+
+## Usage
+
+Replace `TABLET-IP` with the tablet's address, or use `172.16.42.1` over USB.
+
+| Task | How |
+|---|---|
+| Add photos (JPG, PNG, WebP) | `scp photos/* user@TABLET-IP:/srv/photos/` |
+| Open the desktop remotely (TigerVNC) | `vncviewer -via user@TABLET-IP 127.0.0.1:0` |
+| Close the slideshow | Esc, `q` or a double click |
+| Start it again | "Photo slideshow" icon on the desktop |
+| Change the seconds per photo | `INTERVAL` in `/etc/photoframe.conf` |
+
+The screen is set up for a tablet lying on its left side. The guide explains how to
+turn it the other way.
+
+## Security
+
+- VNC listens only on the tablet itself. SSH tunnels are allowed for one user and
+  to the VNC port only.
+- SSH accepts passwords, so choose a strong one. Do not expose the tablet to the
+  internet.
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| [`docs/`](docs/) | Guide, hardware notes, decisions and a full log |
+| [`kernel/`](kernel/), [`lk2nd/`](lk2nd/) | Patches against the upstream sources |
+| [`pmaports/`](pmaports/) | postmarketOS packages for the device and the slideshow |
+| [`tools/desktop/`](tools/desktop/) | Desktop, slideshow and VNC setup that runs on the tablet |
+| [`tools/`](tools/) | Port generator and build helpers |
+
+## Known limitations
+
+- Nobody has repeated the whole installation from a fresh copy of this repository.
+- It is not confirmed yet that the desktop starts by itself after a restart.
+- `apk upgrade` on the tablet has not been tested.
+- Heavy web pages are slow.
+
+## Credits
+
+This builds on the work of the [postmarketOS](https://postmarketos.org),
+[lk2nd](https://github.com/msm8916-mainline/lk2nd) and
+[msm8226-mainline](https://github.com/msm8226-mainline/linux) projects. The hardware
+description derives from the Wi-Fi model's, by Matti Lehtimäki and Bryant Mairs.
+
+This project is not affiliated with Samsung or postmarketOS.
+
+## License
+
+[MIT](LICENSE), except for work derived from other projects:
+
+- The hardware description (`kernel/` and the `.dts` file in `pmaports/`) is under
+  BSD-3-Clause, as in the Linux kernel. Its authors are named in the files.
+- The patches in `lk2nd/` and `tools/pmbootstrap-*.patch` follow the license of the
+  project they change.

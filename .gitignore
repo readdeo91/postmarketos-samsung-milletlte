@@ -1,0 +1,78 @@
+# ---- Private: never publish ----
+# Partition copies from the tablet. efs and the modem partitions hold its IMEI.
+/backup/
+*.pit
+# Keys, passwords, logins and saved Wi-Fi networks
+*.pem
+*.key
+*.rsa
+*.p12
+*.pfx
+*.ppk
+*.gpg
+*.kdbx
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+authorized_keys
+known_hosts*
+.netrc
+.env
+.env.*
+!.env.example
+*.nmconnection
+wpa_supplicant*.conf
+*credentials*
+*secret*
+# SSH connection sockets
+*.sock
+# Notes and settings for one person's own setup
+*.local
+*.local.*
+/photos/
+
+# ---- Large or generated ----
+# pmbootstrap's working folder and finished images
+/work/
+/images/
+*.img
+*.img.*
+*.bin
+*.mbn
+*.elf
+*.apk
+*.iso
+*.tar
+*.tar.*
+*.tgz
+*.zip
+*.7z
+*.xz
+*.zst
+# Compiled hardware description, made by tools/prepare-desktop.sh
+*.dtb
+*.dtbo
+/tools/desktop/dtb.sha256
+# Upstream sources cloned next to the patches
+/lk2nd-src/
+/linux/
+
+# ---- Clutter ----
+*.log
+*.tmp
+*.bak
+*.old
+*.orig
+*.rej
+*.swp
+*~
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.directory
+.idea/
+.vscode/
+.claude/
+CLAUDE.local.md

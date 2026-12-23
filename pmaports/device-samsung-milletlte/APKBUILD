@@ -1,0 +1,43 @@
+# Reference: <https://postmarketos.org/devicepkg>
+pkgname=device-samsung-milletlte
+pkgdesc="Samsung Galaxy Tab 4 8.0 LTE"
+pkgver=2
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT AND BSD-3-Clause"
+arch="armv7"
+options="!check !archcheck"
+# The Wi-Fi calibration file is borrowed from the Wi-Fi model for now
+depends="
+	firmware-samsung-milletwifi-wcnss-nv
+	linux-postmarketos-qcom-msm8226
+	msm-firmware-loader
+	postmarketos-base
+	soc-qcom-msm8226
+	"
+makedepends="devicepkg-dev dtc"
+source="
+	deviceinfo
+	kernel-cmdline.conf
+	modules-initfs
+	qcom-msm8926-samsung-milletlte.dts
+	"
+
+build() {
+	devicepkg_build $startdir $pkgname
+	dtc -I dts -O dtb -o "$srcdir"/qcom-msm8926-samsung-milletlte.dtb \
+		"$srcdir"/qcom-msm8926-samsung-milletlte.dts
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+	install -Dm644 "$srcdir"/qcom-msm8926-samsung-milletlte.dtb \
+		-t "$pkgdir"/usr/share/dtb/
+}
+
+sha512sums="
+402073b8434c72ac3f7c327c46c40625bce9ba4d6b5ece0c220c560449107650d835052483e6ff29b1ab23467faa618feb4f065c2c809a3e824a528c0666c771  deviceinfo
+a721d179181806fe39d26f48b2a1fe2e01fc6e775ad51c48739504e6221eab1a0c63e27b0753af0092131ca2b33c0cc042d743b2bcd842ea1ffbab1d81f6c7f1  kernel-cmdline.conf
+452f01b939b5fc21e2dc22514c8d51e09c9ef51ae56958928a3892b0e26cb40eed93d61ddcfc61c9f63ba6882ad40d025a97cfd86832548c2fc2d8128d4a63a0  modules-initfs
+2e5cb729ef7613d06349ac98cf84f9a2daaa27d1013bc34123b3e5efd0c3c28b51602de86e46109af3150df98bac9eb4c4f058acd9eafe5a66b6e9059869faba  qcom-msm8926-samsung-milletlte.dts
+"
