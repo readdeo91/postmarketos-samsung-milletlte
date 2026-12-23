@@ -48,7 +48,7 @@ measured on 2026-12-23 on the tablet's graphics chip (Adreno 305) and sorted by 
 | 16 | [ZoomInOut](https://gl-transitions.com/editor/ZoomInOut) | 108.4 | 98.1 | 0.05 s | OllyOllyOlly |
 | 17 | [Slides](https://gl-transitions.com/editor/Slides) | 108.3 | 102.2 | 0.05 s | Mark Craig |
 | 18 | [Pixelize](https://gl-transitions.com/editor/Pixelize) | 107.2 | 91.5 | 0.05 s | gre |
-| 19 | [CrossWarp](https://gl-transitions.com/editor/CrossWarp) | 105.5 | 104.2 | 0.02 s | Eke Péter <peterekepeter@gmail.com> |
+| 19 | [CrossWarp](https://gl-transitions.com/editor/CrossWarp) | 105.5 | 104.2 | 0.02 s | Eke Péter |
 | 20 | [TvStatic](https://gl-transitions.com/editor/TvStatic) | 103.5 | 98.4 | 0.05 s | Brandon Anzaldi |
 | 21 | [BowTie](https://gl-transitions.com/editor/BowTie) | 101.8 | 100.8 | 0.03 s | KMojek |
 | 22 | [NoiseDissolve](https://gl-transitions.com/editor/NoiseDissolve) | 99.9 | 99.2 | 0.05 s | towrabbit |
@@ -230,7 +230,7 @@ measured on 2026-12-23 on the tablet's graphics chip (Adreno 305) and sorted by 
 | 198 | [SlitThread](https://gl-transitions.com/editor/SlitThread) | 22.9 | 19.6 | 0.46 s | gre |
 | 199 | [CoinSettle](https://gl-transitions.com/editor/CoinSettle) | 22.8 | 22.3 | 0.07 s | gre |
 | 200 | [DominoFall](https://gl-transitions.com/editor/DominoFall) | 22.4 | 17.8 | 0.09 s | gre |
-| 201 | [BurnThrough](https://gl-transitions.com/editor/BurnThrough) | 22.3 | 22.3 | 0.07 s | liubailin2020@gmail.com |
+| 201 | [BurnThrough](https://gl-transitions.com/editor/BurnThrough) | 22.3 | 22.3 | 0.07 s | liubailin2020 |
 | 202 | [Cymatics](https://gl-transitions.com/editor/Cymatics) | 22.0 | 21.7 | 0.07 s | gre |
 | 203 | [GoldenSpiral](https://gl-transitions.com/editor/GoldenSpiral) | 21.9 | 21.8 | 0.07 s | gre |
 | 204 | [Deinterleave](https://gl-transitions.com/editor/Deinterleave) | 21.9 | 20.9 | 0.09 s | gre |
