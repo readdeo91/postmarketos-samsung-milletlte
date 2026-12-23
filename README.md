@@ -10,6 +10,7 @@ working touchscreen, so it gives a tablet with a broken digitizer a second life.
 
 - Shows a full-screen photo slideshow without a login or touch input, and starts it
   again by itself after a restart
+- Shows the time, the date and when each photo was taken
 - Provides a light XFCE desktop (Wayland, labwc) underneath the slideshow
 - Can be controlled remotely over SSH and VNC. VNC is reachable only through SSH.
 - Adds the hardware description that postmarketOS and
@@ -29,7 +30,7 @@ and Linux 6.16.12.
 | Wi-Fi | Works |
 | Charging | Works |
 | USB networking | Works |
-| Graphics acceleration | Not available, the processor draws everything |
+| Graphics acceleration | Off by default. Works in a temporary test, see [Graphics chip](#graphics-chip-experimental) |
 | Battery level | Not supported |
 | Touchscreen | Disabled on purpose, not tested |
 | Cellular | Disabled on purpose, not tested |
@@ -104,10 +105,26 @@ Replace `TABLET-IP` with the tablet's address, or use `172.16.42.1` over USB.
 | Open the desktop remotely (TigerVNC) | `vncviewer -via user@TABLET-IP 127.0.0.1:0` |
 | Close the slideshow | Esc, `q` or a double click |
 | Start it again | "Photo slideshow" icon on the desktop |
-| Change the seconds per photo | `INTERVAL` in `/etc/photoframe.conf` |
+| Change the slideshow settings | See [Slideshow settings](#slideshow-settings) |
 
 The screen is set up for a tablet lying on its left side. The guide explains how to
 turn it the other way.
+
+### Slideshow settings
+
+Put any of these in `~/.config/photoframe.conf` on the tablet, one per line, for
+example `INTERVAL=30`. Then close the slideshow and start it again.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `INTERVAL` | 20 | Seconds per photo |
+| `CLOCK` | `yes` | Time and date in the bottom right corner |
+| `PHOTO_DATE` | `yes` | Date the photo was taken, bottom left, if the file has one |
+| `EFFECTS` | none | Any of `fade crossfade slide zoom`, in quotes. Choppy on this tablet: 2 to 4 pictures per second, unless the [graphics chip](#graphics-chip-experimental) is on |
+| `TRANSITION` | 1 | Seconds an effect takes |
+| `REOPEN_HOURS` | 12 | Close and reopen the viewer after this many hours |
+
+`/etc/photoframe.conf` works too, but the file above wins if both set the same thing.
 
 ## Adding photos
 
@@ -123,9 +140,8 @@ scp ~/Pictures/frame/* user@TABLET-IP:/srv/photos/
 To copy a whole folder, use `scp -r`. A file manager that supports SFTP also works:
 open `sftp://user@TABLET-IP/srv/photos`.
 
-**2. Wait for the next round, or restart the slideshow.** New photos appear once the
-current round of up to 200 photos has finished. To see them right away, press Esc over
-VNC and open "Photo slideshow" on the desktop.
+**2. That is all.** The slideshow looks for new and deleted photos every 30 seconds and
+adds them to the running round.
 
 ### Large photos and iPhone photos
 
@@ -151,6 +167,35 @@ ssh user@TABLET-IP rm /srv/photos/PHOTO.jpg
 
 Landscape photos fill the most space. Portrait photos get black bars at the sides.
 
+## Graphics chip (experimental)
+
+The tablet's graphics chip (Adreno 305) is **off by default**, and the setup script does
+not turn it on. It can be tried in a temporary system that starts from memory. A restart
+brings the normal system back.
+
+| Slideshow effect | Processor (normal) | Graphics chip (test) |
+|---|---|---|
+| fade | about 3 pictures per second | 38 on average |
+| crossfade | 2 to 3 | 34 |
+| slide | about 3 | 36 |
+| zoom | about 2 | 28 |
+
+In short, on the PC:
+
+1. Copy the tablet's `/boot` folder to `backup/boot`.
+2. Run `sh tools/gpu-test/build.sh backup/boot`.
+3. Restart the tablet with Volume Down held, then run
+   `fastboot boot images/gpu-test/gpu-test.img`.
+4. Copy `images/gpu-test/gpu` to `/tmp/` on the tablet, then run `check.sh` (as root),
+   `desk.sh` and `chip.sh` there.
+
+**[docs/gpu.md](docs/gpu.md)** has the exact commands and explains how it works, what to
+expect, what can go wrong and what a permanent version would need.
+
+> [!WARNING]
+> The chip runs without memory protection. A faulty or hostile graphics program could
+> crash the tablet or damage its data.
+
 ## Security
 
 - VNC listens only on the tablet itself. SSH tunnels are allowed for one user and
@@ -166,6 +211,7 @@ Landscape photos fill the most space. Portrait photos get black bars at the side
 | [`kernel/`](kernel/), [`lk2nd/`](lk2nd/) | Patches against the upstream sources |
 | [`pmaports/`](pmaports/) | postmarketOS packages for the device and the slideshow |
 | [`tools/desktop/`](tools/desktop/) | Desktop, slideshow and VNC setup that runs on the tablet |
+| [`tools/gpu-test/`](tools/gpu-test/) | Optional graphics chip test, not used by the setup |
 | [`tools/`](tools/) | Port generator and build helpers |
 
 ## Known limitations

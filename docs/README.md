@@ -24,7 +24,7 @@ from another computer.
 | System upgrade (`apk upgrade`) | working |
 | BadWolf browser, htop, fastfetch | installed and working |
 | Touch, cellular | switched off on purpose |
-| Graphics acceleration | not available, the processor draws everything |
+| Graphics acceleration | not in use; off by default; works in a temporary test, see [gpu.md](gpu.md) |
 
 Not tested yet:
 - going back to Android
@@ -37,6 +37,7 @@ Not tested yet:
 - [log.md](log.md): what happened, in order, including mistakes and dead ends
 - [decisions.md](decisions.md): what was chosen and why
 - [hardware-port.md](hardware-port.md): how the SM-T335 differs from the Wi-Fi model
+- [gpu.md](gpu.md): how to turn on the graphics chip for a test, and how it works
 - [build-flash-recover.md](build-flash-recover.md): commands to rebuild, install and go back
 
 ## Folders
@@ -46,6 +47,7 @@ Not tested yet:
 | `kernel/`, `lk2nd/` | patches against the upstream sources |
 | `pmaports/` | the two postmarketOS packages made for this project |
 | `tools/desktop/` | desktop, slideshow and VNC setup that runs on the tablet |
+| `tools/gpu-test/` | optional graphics chip test, not used by the setup |
 | `tools/` (other files) | port generator, pmbootstrap launcher and fixes, tablet login helper |
 | `docs/images/` | pictures used in these documents |
 | `backup/` | partition layout and partition copies from the tablet. Private, do not share (git-ignored) |

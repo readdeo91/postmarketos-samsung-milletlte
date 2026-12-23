@@ -69,6 +69,16 @@ or after installing. [log.md](log.md) describes how it was used here.
 
 Flashing also permanently trips Samsung's Knox flag.
 
+## Try a new hardware description without saving it
+
+1. Copy the tablet's `/boot` to the PC (`backup/boot-DATE`).
+2. `tools/make-test-image.py backup/boot-DATE NEW.dtb images/test.img photoframe.test=1`
+3. Restart the tablet, hold Volume Down to enter fastboot, then `fastboot boot images/test.img`
+
+This starts from memory. Restarting (hold Power + Volume Down) brings the normal system
+back. `/proc/cmdline` contains `photoframe.test=1` while the test system runs. The test
+system uses the normal storage, so changes made inside it stay.
+
 ## Go back to Android (not tested)
 
 Enter Download mode (hold Power + Home + Volume Down) and flash stock SM-T335
@@ -106,9 +116,13 @@ Log on the tablet: `/var/log/photodesktop.log`.
 Photos (JPG, PNG or WebP) go in `/srv/photos`:
 `scp FOLDER/* user@TABLET-IP:/srv/photos/`
 
-New photos appear after the current round. `INTERVAL` in `/etc/photoframe.conf` sets
-the seconds per photo. The desktop slideshow ignores `ROTATE` there, because the
-whole screen is turned instead. To change the direction, create
+New photos appear by themselves while the slideshow runs. It repeats without closing,
+apart from a planned reopen every 12 hours. The settings are listed in the main
+README. The user's `~/.config/photoframe.conf` wins over `/etc/photoframe.conf` and
+needs no `sudo`.
+
+The desktop slideshow ignores `ROTATE`, because the whole screen is turned instead.
+To change the direction, create
 `~/.config/photodesktop.conf` on the tablet with `TRANSFORM=90` (the opposite
 side), then log out of the desktop.
 

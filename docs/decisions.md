@@ -46,3 +46,25 @@ page. The tablet's 32-bit versions will differ somewhat.
 The tablet had about 790 MB available with the desktop running. Dillo did not
 open in the test, so it was not measured. Chromium, Falkon, Midori and surf are
 not in this release for the tablet.
+
+## Slideshow: own viewer instead of mpv
+The owner asked for transitions, a clock and the date each photo was taken. mpv cannot
+do the transitions well, so `photo-slideshow.py` draws everything itself with GTK and
+cairo, which the desktop already uses. Pillow reads the photos and their dates. The
+three added packages are about 3 MB.
+
+The transitions are off by default because they are choppy on the tablet: 2 to 4
+pictures per second. The drawing is not the slow part (6 to 34 ms per picture, depending
+on the effect). The desktop needs about 200 ms to bring each full picture to the screen.
+Turning it for the sideways tablet is probably a large part of that, but this was not
+measured separately.
+
+## Graphics chip: off by default
+The chip works in a test system started from memory, and makes the effects smooth.
+[gpu.md](gpu.md) explains how. It stays out of the normal setup because the chip has no
+memory protection here and has only run for a short time. The owner asked for it not to
+be on by default.
+
+The chip runs next to the bootloader's screen setup. The alternative was a driver for the
+LCD panel, which does not exist for this tablet. A mistake there gives a black screen, so
+that route was not taken.

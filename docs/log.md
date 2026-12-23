@@ -225,3 +225,92 @@
 - **The owner ran `apk update` and `apk upgrade` and restarted the tablet.**
   Everything works, and the slideshow starts by itself. This also confirms the fix
   for the start-up list.
+- **The desktop showed at the end of each round of photos.** The slideshow script
+  closed and reopened the player to look for new photos. The player now repeats
+  without closing, and `photo-slideshow.lua` adds new photos and drops deleted ones
+  while it runs. The owner asked for a planned reopen twice a day, so it closes and
+  opens again every 12 hours (`REOPEN_HOURS`). Tested on the PC with short intervals,
+  including the planned reopen. On the tablet, one player ran through several rounds
+  without the desktop showing. The 12-hour reopen has not been seen there yet.
+- **Transitions, clock and date taken.** A new viewer, `photo-slideshow.py`, replaced
+  mpv and `photo-slideshow.lua`. On the PC all four effects ran at 30 pictures per
+  second. On the tablet they reached 2 to 4, and the owner had them turned off. They
+  remain as a setting. See `decisions.md` for the cause and for what the graphics chip
+  would need.
+- **Boot files backed up to the PC** before any work on the graphics chip:
+  `backup/boot-2026-12-23`, 69 files, checksums equal to the tablet's. lk2nd's source
+  shows that `fastboot boot` is available. It starts a system from memory without
+  writing it, so a new hardware description can be tried that way first. Not tried yet.
+- **The new viewer is on the tablet**, without effects and at 5 seconds per photo for
+  testing. Watched for 40 seconds: photos switch, the clock is right, Esc closes it.
+- **Two temporary graphics tests prepared, not run yet.** Test 1 is today's system.
+  Test 2 switches on the Adreno 305 and leaves the screen alone. In kernel 6.16.12 the
+  driver runs without a screen when the chip is also marked `amd,imageon`. That and
+  `status = "okay"` are the only two changed lines. The tablet has no memory protection
+  unit set up for the chip (IOMMU), so the driver uses a reserved 64 MB block. That is
+  acceptable for a test, but it means graphics programs are not kept apart from the
+  rest of the memory. `tools/make-test-image.py` builds the images.
+- **Test 1 passed: a system can be started from memory.** `fastboot boot` started the
+  unchanged system; it answered over USB after 12 seconds and took logins after 38.
+  Desktop, slideshow, Wi-Fi and charging work. `photoframe.test=1` in `/proc/cmdline`
+  shows that it was the test system. The saved kernel, initramfs and device tree still
+  match the backup.
+- **A mouse pointer stayed on top of the photo after a fresh start.** A labwc window
+  rule (`HideCursor`) now hides it when the slideshow opens. Moving the mouse over VNC
+  shows it again.
+- **Test 2, first try: the chip was recognised but could not draw.** The `msm` driver
+  loaded next to the normal screen driver, found the chip (3.0.5.18) and left the
+  picture alone. It then missed its firmware: the package named here before was the
+  wrong one (`a300`; the driver asks for `a330`), and its download failed anyway because
+  the network was not ready. The drawing test fell back to the processor, so its
+  result does not count. The test now refuses that fallback.
+- The hidden mouse pointer was confirmed after a fresh start.
+- **Test 2 passed: the graphics chip draws.** With the `a330` firmware, Mesa reports
+  `FD305`. A fill and a crossfade between two photos, turned a quarter, had the right
+  colours. The crossfade ran at 28 pictures per second at full size, in memory only.
+  Loading a photo took 54 ms, copying a picture back 13 ms. The screen, desktop and
+  slideshow were not disturbed.
+- **The desktop does not work on the chip yet.** labwc started with `gles2` on
+  `renderD128`, but every `gbm_bo_create` for the screen failed (`Invalid argument`),
+  so it had no output and the screen got no picture. Probably the chip's render
+  device cannot make buffers for a screen it does not own. The normal desktop was put
+  back by restarting it; its saved settings were not changed.
+- **The owner had the four effects switched on again** (`EFFECTS` in
+  `~/.config/photoframe.conf`). They still use the processor.
+- **The desktop now draws on the graphics chip, in the test system.** Cause of the
+  earlier failure: wlroots asked the plain screen driver (`card0`) for its buffers. A
+  small preloaded helper (`gbmfix.c`) makes it ask the chip instead. The normal screen
+  driver still shows the result, so the panel was not touched.
+
+  | Pictures per second on the tablet | Processor | Chip |
+  |---|---|---|
+  | Whole screen, nothing else to draw | 4.8 | 9.8 |
+  | Small area | 21 | 59 |
+  | fade | 3.3 to 3.5 | 12.5 to 12.9 |
+  | crossfade | 2.2 to 2.9 | 11.6 to 12.5 |
+  | slide | 3.2 to 3.6 | 12.5 |
+  | zoom | 1.7 | 4.0 to 5.2 |
+
+  The slideshow itself still draws with the processor, which holds zoom back most.
+  The setting was used for one start of the desktop only. A restart brings back the
+  normal system. The test files are in `tools/gpu-test/`.
+- **The slideshow draws on the chip too, in the test system.** `photo-slideshow-chip.py`
+  uses OpenGL ES on its own Wayland window. It turns each photo for the sideways panel
+  when loading it and tells the desktop so, which saves turning every picture again.
+
+  | Pictures per second on the tablet | All on the processor | Desktop on the chip | Both on the chip |
+  |---|---|---|---|
+  | fade | 3.3 to 3.5 | 12.5 to 12.9 | 24.8 to 42.9 |
+  | crossfade | 2.2 to 2.9 | 11.6 to 12.5 | 28.3 to 33.9 |
+  | slide | 3.2 to 3.6 | 12.5 | 38.4 to 38.5 |
+  | zoom | 1.7 | 4.0 to 5.2 | 32.5 |
+
+  On the PC all effects, dates and the clock were right on a sideways test screen, and
+  the planned reopen, Esc and an empty photo folder gave the right exit codes.
+- **16-minute check of the chip version passed.** 209 effects, no crashes or errors,
+  steady memory use, 46 to 48 °C. Averages: fade 38, slide 36, crossfade 34, zoom 28
+  pictures per second; the lowest single result was 20.
+- **Guide for the graphics chip written** ([gpu.md](gpu.md)). It is not part of the
+  setup script, as the owner asked. Built from a fresh copy with
+  `tools/gpu-test/build.sh`, the test image and the helper were identical to the ones
+  that had been tested on the tablet.

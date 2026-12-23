@@ -1,0 +1,16 @@
+# Graphics chip test files
+
+Experimental, and not used by the normal setup. The full guide is
+[docs/gpu.md](../../docs/gpu.md).
+
+| File | Runs on | Purpose |
+|---|---|---|
+| `build.sh` | PC | builds everything below into `images/gpu-test/` |
+| `enable-gpu.patch` | PC | the two changed lines in the device tree |
+| `gbmfix.c` | PC | helper that makes the desktop take its screen buffers from the chip |
+| `check.sh` | tablet, as root | adds the firmware, loads the driver, runs `draw.py` |
+| `draw.py` | tablet | draws in memory with the chip and checks the pixels |
+| `desk.sh` | tablet | restarts the desktop on the chip, once, and times it with `comp.py` |
+| `chip.sh` | tablet | starts `photo-slideshow-chip.py` and times its effects |
+| `photo-slideshow-chip.py` | tablet | the slideshow, drawing on the chip |
+| `eff.sh` | tablet | times the effects of the normal slideshow, for comparison |

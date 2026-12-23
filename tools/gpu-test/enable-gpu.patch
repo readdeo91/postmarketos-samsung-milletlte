@@ -1,0 +1,20 @@
+--- a/qcom-msm8926-samsung-milletlte.dts
++++ b/qcom-msm8926-samsung-milletlte.dts
+@@ -1167,7 +1167,7 @@
+    };
+   };
+   gpu: gpu@fdb00000 {
+-   compatible = "qcom,adreno-305.18", "qcom,adreno";
++   compatible = "qcom,adreno-305.18", "qcom,adreno", "amd,imageon";
+    reg = <0xfdb00000 0x10000>;
+    reg-names = "kgsl_3d0_reg_memory";
+    interrupts = <0 33 4>;
+@@ -1179,7 +1179,7 @@
+    sram = <&gmu_sram>;
+    power-domains = <&mmcc 5>;
+    operating-points-v2 = <&gpu_opp_table>;
+-   status = "disabled";
++   status = "okay";
+    gpu_opp_table: opp-table {
+     compatible = "operating-points-v2";
+     opp-450000000 {
