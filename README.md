@@ -121,7 +121,8 @@ example `INTERVAL=30`. Then close the slideshow and start it again.
 | `INTERVAL` | 20 | Seconds per photo |
 | `CLOCK` | `yes` | Time and date in the bottom right corner |
 | `PHOTO_DATE` | `yes` | Date the photo was taken, bottom left, if the file has one |
-| `EFFECTS` | none | Any of `fade crossfade slide zoom`, in quotes. Choppy on this tablet: 2 to 4 pictures per second, unless the [graphics chip](#graphics-chip-experimental) is on |
+| `EFFECTS` | none | One or more, in quotes: `wipe`, `blinds` and `tiles` run at about 10 to 12 pictures per second. `fade`, `crossfade`, `slide` and `zoom` are choppy, at 2 to 4, unless the [graphics chip](#graphics-chip-experimental) is on |
+| `EFFECT_NAME` | `no` | Show the name of the last effect in the top left corner |
 | `TRANSITION` | 1 | Seconds an effect takes |
 | `REOPEN_HOURS` | 12 | Close and reopen the viewer after this many hours. New photos in `photo-input` are prepared then |
 | `MAX_SIZE` | 1920 | Longest side of prepared photos, in pixels |

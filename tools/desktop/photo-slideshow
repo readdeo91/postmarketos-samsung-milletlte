@@ -10,7 +10,7 @@ while :; do
 		set -a
 		PHOTO_DIR=/srv/photos
 		INTERVAL=20                             # seconds per photo
-		EFFECTS=                                # any of: fade crossfade slide zoom (slow)
+		EFFECTS=                                # see README: wipe blinds tiles fade ...
 		TRANSITION=1                            # seconds an effect takes
 		CLOCK=yes                               # time and date, bottom right
 		PHOTO_DATE=yes                          # date taken, bottom left

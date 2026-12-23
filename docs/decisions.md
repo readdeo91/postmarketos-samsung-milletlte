@@ -59,6 +59,25 @@ on the effect). The desktop needs about 200 ms to bring each full picture to the
 Turning it for the sideways tablet is probably a large part of that, but this was not
 measured separately.
 
+### Effects that repaint only what changes
+`wipe`, `blinds` and `tiles` were added because small changes reach the screen much
+faster than full pictures. Measured on the tablet without the graphics chip:
+
+| Effect | Pictures per second | Longest pause |
+|---|---|---|
+| wipe | 10.7 to 14.8 | 0.25 s |
+| blinds | 8.2 to 11.2 | 0.18 s |
+| tiles | 8.6 to 11.7 | 0.57 s |
+| crossfade, for comparison | 2.5 to 3.4 | 0.52 s |
+
+- **Each step uncovers at most 1/12 of the photo.** Without this limit, one late picture
+  made the next change larger and later still, down to 2 pictures per second.
+- **Wipe and blinds move only up or down.** Sideways was slower on the turned screen: 8 to
+  14 pictures per second instead of mostly 15 to 16 in the first comparison.
+- **What still slows them down:** the processor sometimes drops from 787 to 300 MHz during
+  an effect to save power. Steps then take about 0.2 s instead of 0.07 s. Forcing full
+  speed was not tried, because it would use more power and make the tablet warmer.
+
 ## Prepared photos: JPG, and no copies of small ones
 Measured on the tablet with three test pictures, 1920 pixels wide:
 

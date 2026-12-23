@@ -329,3 +329,12 @@
     right on the tablet too, in 14.5 seconds.
 - **JPG quality raised from 85 to 100** at the owner's request, also for the step that
   reads HEIC photos. Files are almost four times larger and open 0.14 s slower.
+- **Effects wipe, blinds and tiles added**, which are smoother without the graphics chip:
+  about 10 to 12 pictures per second instead of 2 to 4
+  ([decisions.md](decisions.md)).
+  - The first version was uneven, 2 to 10 pictures per second for the wipe. Late pictures
+    made the following changes larger. Limiting each step fixed that.
+  - On the PC, colour tests showed only the old and new photo during each effect, and a
+    complete new photo after it.
+  - For the timing the tablet's desktop was restarted on the processor, so the graphics
+    chip test ended. The slideshow uses all seven effects for now.

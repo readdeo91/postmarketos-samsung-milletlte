@@ -22,7 +22,8 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GLib, Gtk, Pango, PangoCairo
 
 KINDS = (".jpg", ".jpeg", ".png", ".webp")
-KNOWN = ("fade", "crossfade", "slide", "zoom")
+REVEALS = ("wipe", "blinds", "tiles")       # these repaint only what changes
+KNOWN = ("fade", "crossfade", "slide", "zoom") + REVEALS
 RESCAN = 30     # seconds between looks for new and deleted photos
 ZOOM = 1.12     # how far the slow zoom goes
 MARGIN = 28     # distance of the texts from the screen edge
@@ -161,6 +162,56 @@ def text(lines, right=False):
     return surface
 
 
+def rectangles(region):
+    return [region.get_rectangle(i) for i in range(region.num_rectangles())]
+
+
+class Reveal:
+    """Uncovers the new photo part by part.
+
+    Small changes reach the screen several times faster than full pictures. Keep the
+    parts few and large: with more than about 20 separate changes at once the desktop
+    repaints everything between them too. No step opens more than STEP of the photo:
+    otherwise one late picture makes the next change larger and so even later. On a slow
+    moment the effect takes a little longer instead. Strips move up or down only: on the
+    tablet's turned screen that is faster than sideways.
+    """
+    STEP = 1 / 12
+
+    def __init__(self, effect, width, height):
+        self.open = cairo.Region()      # where the new photo is visible
+        self.done = 0
+        if effect == "tiles":
+            columns, rows = max(1, round(width / 128)), max(1, round(height / 128))
+            xs = [round(width * i / columns) for i in range(columns + 1)]
+            ys = [round(height * i / rows) for i in range(rows + 1)]
+            self.tiles = [cairo.RectangleInt(x, y, x2 - x, y2 - y)
+                          for x, x2 in zip(xs, xs[1:]) for y, y2 in zip(ys, ys[1:])]
+            random.shuffle(self.tiles)
+        else:
+            self.tiles = None
+            self.width, self.upwards = width, random.random() < 0.5
+            count = 1 if effect == "wipe" else max(2, round(height / 100))
+            self.edges = [round(height * i / count) for i in range(count + 1)]
+
+    def advance(self, done):
+        """Opens the photo towards this point and returns the part that changed."""
+        done = self.done = min(1, done, self.done + self.STEP)
+        if self.tiles:
+            parts = self.tiles[:round(len(self.tiles) * done)]
+        else:
+            parts = []
+            for top, bottom in zip(self.edges, self.edges[1:]):
+                high = round((bottom - top) * done)
+                parts.append(cairo.RectangleInt(0, bottom - high if self.upwards else top,
+                                                self.width, high))
+        now_open = cairo.Region(parts)
+        changed = now_open.copy()
+        changed.subtract(self.open)
+        self.open = now_open
+        return rectangles(changed)
+
+
 class Slideshow(Gtk.Window):
     def __init__(self):
         super().__init__(title="Photo slideshow")
@@ -168,7 +219,7 @@ class Slideshow(Gtk.Window):
         area = (display.get_primary_monitor() or display.get_monitor(0)).get_geometry()
         self.size = area.width, area.height
         self.deck, self.turn, self.code, self.skipped = Deck(), 0, 0, set()
-        self.photo = self.coming = self.started = self.name = None
+        self.photo = self.coming = self.started = self.name = self.reveal = None
         self.due, self.ticking, self.frames = 0, 0, []
         self.clock, self.clock_text = None, ""
         self.set_app_paintable(True)
@@ -260,6 +311,10 @@ class Slideshow(Gtk.Window):
             self.started, self.frames = now, []
             if wanted("EFFECT_NAME", "no"):
                 self.name = text([(self.coming.effect, 20)])
+            if self.coming.effect in REVEALS:
+                self.reveal = Reveal(self.coming.effect, *self.size)
+                if self.photo.zoom or self.name:
+                    self.queue_draw()
             self.animate()
         else:
             self.finish()
@@ -270,8 +325,10 @@ class Slideshow(Gtk.Window):
             gaps = [b - a for a, b in zip(self.frames, self.frames[1:])]
             print(f"{self.coming.effect}: {len(gaps) / sum(gaps):.1f} pictures/s, "
                   f"longest gap {max(gaps) * 1000:.0f} ms", flush=True)
+        if not self.reveal:     # which has already put all of it on the screen
+            self.queue_draw()
         self.photo, self.coming, self.started, self.frames = self.coming, None, None, []
-        self.queue_draw()
+        self.reveal = None
         self.load()
 
     def animate(self):
@@ -279,12 +336,17 @@ class Slideshow(Gtk.Window):
             self.ticking = self.add_tick_callback(self.tick)
 
     def tick(self, *_):
-        if self.started and time.monotonic() - self.started >= TRANSITION:
+        if self.started and (self.reveal.done >= 1 if self.reveal else
+                             time.monotonic() - self.started >= TRANSITION):
             self.finish()
         if not self.started and not self.photo.zoom:
             self.ticking = 0
             return False
-        self.queue_draw()
+        if self.reveal:
+            for part in self.reveal.advance((time.monotonic() - self.started) / TRANSITION):
+                self.queue_draw_area(part.x, part.y, part.width, part.height)
+        else:
+            self.queue_draw()
         return True
 
     def update_clock(self):
@@ -301,14 +363,17 @@ class Slideshow(Gtk.Window):
     def on_draw(self, _, cr):
         now = time.monotonic()
         done = 1
-        if self.started:
+        if self.reveal:
+            self.frames.append(now)
+            self.paint_reveal(cr)
+        elif self.started:
             self.frames.append(now)
             done = min(1, (now - self.started) / TRANSITION)
             done = done * done * (3 - 2 * done)     # gentle start and end
             self.paint_effect(cr, now, done)
         else:
             self.photo.paint(cr, now)
-        if wanted("PHOTO_DATE", "yes"):
+        if wanted("PHOTO_DATE", "yes") and not self.reveal:
             if self.started:
                 self.paint_text(cr, self.photo.label, "left", 1 - 2 * done)
                 self.paint_text(cr, self.coming.label, "left", 2 * done - 1)
@@ -317,6 +382,19 @@ class Slideshow(Gtk.Window):
         self.paint_text(cr, self.clock, "right")
         self.paint_text(cr, self.name, "top")
         return True
+
+    def paint_reveal(self, cr):
+        """The old photo with its date, and the new one with its date where it is open."""
+        for photo in (self.photo, self.coming):
+            cr.save()
+            if photo is self.coming:
+                for part in rectangles(self.reveal.open):
+                    cr.rectangle(part.x, part.y, part.width, part.height)
+                cr.clip()
+            photo.paint(cr, self.started)       # a zooming photo stands still meanwhile
+            if wanted("PHOTO_DATE", "yes"):
+                self.paint_text(cr, photo.label, "left")
+            cr.restore()
 
     def paint_effect(self, cr, now, done):
         effect = self.coming.effect
