@@ -11,6 +11,7 @@ working touchscreen, so it gives a tablet with a broken digitizer a second life.
 - Shows a full-screen photo slideshow without a login or touch input, and starts it
   again by itself after a restart
 - Shows the time, the date and when each photo was taken
+- Scales down large photos and converts iPhone photos by itself
 - Provides a light XFCE desktop (Wayland, labwc) underneath the slideshow
 - Can be controlled remotely over SSH and VNC. VNC is reachable only through SSH.
 - Adds the hardware description that postmarketOS and
@@ -122,7 +123,9 @@ example `INTERVAL=30`. Then close the slideshow and start it again.
 | `PHOTO_DATE` | `yes` | Date the photo was taken, bottom left, if the file has one |
 | `EFFECTS` | none | Any of `fade crossfade slide zoom`, in quotes. Choppy on this tablet: 2 to 4 pictures per second, unless the [graphics chip](#graphics-chip-experimental) is on |
 | `TRANSITION` | 1 | Seconds an effect takes |
-| `REOPEN_HOURS` | 12 | Close and reopen the viewer after this many hours |
+| `REOPEN_HOURS` | 12 | Close and reopen the viewer after this many hours. New photos in `photo-input` are prepared then |
+| `MAX_SIZE` | 1920 | Longest side of prepared photos, in pixels |
+| `PHOTO_QUALITY` | 100 | JPG quality of prepared photos |
 
 `/etc/photoframe.conf` works too, but the file above wins if both set the same thing.
 
@@ -145,20 +148,36 @@ adds them to the running round.
 
 ### Large photos and iPhone photos
 
-The screen is only 1280x800, and big files take longer to open on this tablet. This
-makes smaller JPG copies in `frame-photos` and leaves the originals alone. It also
-converts iPhone HEIC photos and turns sideways ones upright. It needs ImageMagick 7,
-with HEIC support for iPhone photos:
+Copy these to `photo-input` in the user's home folder instead. The tablet prepares
+them for the slideshow by itself:
 
 ```bash
-mkdir -p frame-photos
-magick mogrify -path frame-photos -auto-orient -resize '1280x1280>' -quality 85 -format jpg ~/Pictures/frame/*
-scp frame-photos/* user@TABLET-IP:/srv/photos/
+scp ~/Pictures/frame/* user@TABLET-IP:photo-input/
+```
+
+- Photos wider or higher than 1920 pixels are scaled down to fit, keeping their shape,
+  and saved as JPG.
+- Smaller photos are used as they are. Only a PNG that gets smaller as JPG, and formats
+  the slideshow cannot read (HEIC, AVIF, TIFF, BMP), are converted.
+- The originals in `photo-input` are never changed. The results are in
+  `/srv/photos/converted`.
+- Photos that are already there are not converted again. To replace a photo, give the
+  new one another name.
+- A photo you delete from `photo-input` is also removed from `converted`. If
+  `photo-input` is completely empty, nothing is removed, in case that was a mistake.
+  Photos directly in `/srv/photos` are never touched.
+
+This happens each time the slideshow opens, so at the latest at its planned reopening
+after 12 hours. To do it right away:
+
+```bash
+ssh user@TABLET-IP python3 .local/bin/photo-import.py
 ```
 
 ### Removing photos
 
-List them, then delete the ones you no longer want. Deleted photos cannot be restored:
+Delete photos you added through `photo-input` there. For the others, list them, then
+delete the ones you no longer want. Deleted photos cannot be restored:
 
 ```bash
 ssh user@TABLET-IP ls /srv/photos

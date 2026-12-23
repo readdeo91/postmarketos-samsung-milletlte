@@ -31,7 +31,7 @@ echo "3/5 Downloading and installing the desktop"
 tries=0
 until apk update && apk add labwc wayvnc seatd seatd-openrc xfce4 xfce4-terminal thunar \
 	mousepad ristretto adwaita-icon-theme font-dejavu wlr-randr grim xwayland \
-	dbus-x11 htop fastfetch py3-gobject3 py3-cairo py3-pillow; do
+	dbus-x11 htop fastfetch py3-gobject3 py3-cairo py3-pillow libheif-tools; do
 	tries=$((tries + 1))
 	[ $tries -ge 3 ] && die "the download failed"
 	sleep 5
@@ -41,13 +41,14 @@ echo "4/5 Settings"
 getent group seat >/dev/null || addgroup -S seat
 addgroup user seat
 for d in .local .local/bin .config .config/autostart .config/xfce4 .config/xfce4/labwc \
-	.config/xfce4/xfconf .config/xfce4/xfconf/xfce-perchannel-xml Desktop; do
+	.config/xfce4/xfconf .config/xfce4/xfconf/xfce-perchannel-xml Desktop photo-input; do
 	install -d -o user -g user "$H/$d"
 done
 for f in photodesktop-session photodesktop-start photo-slideshow; do
 	put 755 user $f $H/.local/bin/$f
 done
 put 644 user photo-slideshow.py $H/.local/bin/photo-slideshow.py
+put 644 user photo-import.py $H/.local/bin/photo-import.py
 put 644 user photo-slideshow.desktop $H/.config/autostart/photo-slideshow.desktop
 put 755 user photo-slideshow.desktop $H/Desktop/photo-slideshow.desktop
 put 644 user xfce4-power-manager.xml $H/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml

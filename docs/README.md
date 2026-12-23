@@ -16,11 +16,13 @@ from another computer.
 | Linux in USERDATA | working; Android and the old files are gone |
 | Screen and backlight | working, landscape, for a tablet lying on its left side |
 | Slideshow | working, starts by itself after a restart |
+| Preparing large photos from `photo-input` | working, including iPhone photos (HEIC) |
 | Desktop (XFCE) | working |
 | VNC through SSH | working over Wi-Fi and USB |
 | SSH | working: `user@TABLET-IP` (Wi-Fi), `user@172.16.42.1` (USB cable) |
 | Wi-Fi | working, reconnects after a restart |
 | Charging | working |
+| Clock | set over the internet by `chronyd`, starts by itself |
 | System upgrade (`apk upgrade`) | working |
 | BadWolf browser, htop, fastfetch | installed and working |
 | Touch, cellular | switched off on purpose |

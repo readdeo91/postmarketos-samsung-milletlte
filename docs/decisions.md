@@ -59,6 +59,41 @@ on the effect). The desktop needs about 200 ms to bring each full picture to the
 Turning it for the sideways tablet is probably a large part of that, but this was not
 measured separately.
 
+## Prepared photos: JPG, and no copies of small ones
+Measured on the tablet with three test pictures, 1920 pixels wide:
+
+| Format | Opening | Size | Making it from a 4000-pixel photo |
+|---|---|---|---|
+| JPG, quality 85 | 0.92 s | 412 kB | 4.1 s |
+| JPG, progressive | 1.02 s | 394 kB | not measured |
+| WebP, quality 80 | 1.32 s | 293 kB | 8.5 s |
+| PNG | 1.32 s | 3426 kB | not measured |
+
+JPG opens fastest, and the slideshow opens each photo again and again. WebP would save
+about 30% of the space, but the tablet has over 9 GB free, so speed matters more.
+
+The owner then chose **JPG at quality 100**. A second measurement with the same pictures:
+
+| JPG quality | Opening | Size |
+|---|---|---|
+| 85 | 0.82 s | 412 kB |
+| **100** | 0.96 s | 1552 kB |
+| 100, with full colour detail | 1.13 s | 2402 kB |
+
+The files are almost four times larger but open only 0.14 s slower. 9 GB still holds
+about 6,000 of them, not counting the originals. Full colour detail is not used: cameras
+usually do not store it either, and it makes the files half as large again.
+
+- **Runs when the slideshow opens**, not as a separate service, as the owner asked. It
+  also runs after a restart of the tablet.
+- **Small photos are linked, not copied.** The file gets a second name in
+  `/srv/photos/converted` and its data is not written again.
+- **Own subfolder.** The owner wants photos removed when their original is gone. Keeping
+  the results in `converted` means photos put directly in `/srv/photos` are safe.
+- **Nothing is written if nothing changed.** Names are compared, so there is no list to
+  keep up to date. The cost: a photo replaced under the same name is not noticed.
+- **An empty input folder removes nothing.** It is more likely a mistake than a wish.
+
 ## Graphics chip: off by default
 The chip works in a test system started from memory, and makes the effects smooth.
 [gpu.md](gpu.md) explains how. It stays out of the normal setup because the chip has no

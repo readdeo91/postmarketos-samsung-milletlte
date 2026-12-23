@@ -314,3 +314,18 @@
   setup script, as the owner asked. Built from a fresh copy with
   `tools/gpu-test/build.sh`, the test image and the helper were identical to the ones
   that had been tested on the tablet.
+- **Photos are prepared by the tablet itself.** `photo-import.py` takes photos from
+  `~/photo-input`, scales them to at most 1920 pixels and puts them in
+  `/srv/photos/converted`. The owner asked for it to run with the 12-hour reopening and
+  to remove photos whose original is gone. JPG was chosen after measuring
+  ([decisions.md](decisions.md)).
+  - On the PC: 16 kinds of photos came out right (wide, high, sideways, transparent,
+    grey, CMYK, HEIC, TIFF, WebP, PNG). A damaged one was skipped. A second run wrote
+    nothing.
+  - On the tablet, in a temporary folder: 7 photos took 15 seconds and 68 MB of memory.
+    At the planned reopening a new photo was added and a deleted one removed. A run with
+    nothing to do took 1.6 seconds and wrote nothing.
+  - After the package `libheif-tools` was installed, a 4000-pixel HEIC photo came out
+    right on the tablet too, in 14.5 seconds.
+- **JPG quality raised from 85 to 100** at the owner's request, also for the step that
+  reads HEIC photos. Files are almost four times larger and open 0.14 s slower.

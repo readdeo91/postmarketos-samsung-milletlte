@@ -16,8 +16,13 @@ while :; do
 		PHOTO_DATE=yes                          # date taken, bottom left
 		EFFECT_NAME=no                          # name of the effect, top left
 		REOPEN_HOURS=12                         # close and open again (twice a day)
+		INPUT_DIR=$HOME/photo-input             # photos to prepare, see photo-import.py
+		MAX_SIZE=1920                           # longest side after preparing
+		PHOTO_QUALITY=100                       # JPG quality after preparing
 		[ -r /etc/photoframe.conf ] && . /etc/photoframe.conf
 		[ -r "$HOME/.config/photoframe.conf" ] && . "$HOME/.config/photoframe.conf"
+		# In the background: the slideshow finds the new photos while it runs
+		( python3 "$here/photo-import.py" 9>&- & )
 		exec python3 "$here/photo-slideshow.py" 9>&-
 	)
 	case $? in
