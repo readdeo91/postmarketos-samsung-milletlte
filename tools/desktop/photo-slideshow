@@ -12,7 +12,8 @@ while :; do
 		INTERVAL=20                             # seconds per photo
 		EFFECTS=                                # see README: wipe blinds tiles fade ...
 		TRANSITION=1                            # seconds an effect takes
-		CLOCK=yes                               # time and date, bottom right
+		CLOCK=yes                               # time and date, bottom right; or desktop
+		CLOCK_SIZE=67                           # size of the desktop clock, in percent
 		PHOTO_DATE=yes                          # date taken, bottom left
 		WEATHER_PLACE=                          # town for the forecast, bottom left
 		WEATHER_SIZE=72                         # size of the forecast, in percent

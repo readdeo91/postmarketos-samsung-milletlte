@@ -21,6 +21,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GLib, Gtk, Pango, PangoCairo
 
+import deskclock
 from weather import Weather
 
 KINDS = (".jpg", ".jpeg", ".png", ".webp")
@@ -234,7 +235,8 @@ class Slideshow(Gtk.Window):
         self.connect("realize", lambda *_: self.get_window().set_cursor(
             Gdk.Cursor.new_for_display(display, Gdk.CursorType.BLANK_CURSOR)))
         GLib.timeout_add_seconds(max(1, round(REOPEN)), self.leave, 11)
-        if wanted("CLOCK", "yes"):
+        self.desk_clock = os.environ.get("CLOCK") == "desktop"
+        if self.desk_clock or wanted("CLOCK", "yes"):
             self.update_clock()
             GLib.timeout_add_seconds(1, self.update_clock)
         self.weather = Weather(os.environ.get("WEATHER_PLACE", ""))
@@ -360,7 +362,10 @@ class Slideshow(Gtk.Window):
         if shown != self.clock_text:
             self.clock_text = shown
             day = f"{time.strftime('%A', now)} {now.tm_mday} {time.strftime('%B', now)}"
-            self.clock = text([(shown, 44), (day, 20)], right=True) if shown else None
+            if shown and self.desk_clock:
+                self.clock = deskclock.picture(now)
+            else:
+                self.clock = text([(shown, 44), (day, 20)], right=True) if shown else None
             self.queue_draw()
         return True
 
@@ -389,7 +394,7 @@ class Slideshow(Gtk.Window):
             else:
                 self.paint_text(cr, self.photo.label, "left")
         self.paint_text(cr, self.weather.picture, "corner")
-        self.paint_text(cr, self.clock, "right")
+        self.paint_text(cr, self.clock, "middle" if self.desk_clock else "right")
         self.paint_text(cr, self.name, "top")
         return True
 
@@ -425,7 +430,9 @@ class Slideshow(Gtk.Window):
             return
         margin = MARGIN // 2 if place == "corner" else MARGIN
         x = self.size[0] - margin - surface.get_width() if place == "right" else margin
-        y = margin if place == "top" else self.size[1] - margin - surface.get_height()
+        if place == "middle":
+            x = (self.size[0] - surface.get_width()) // 2
+        y = margin if place in ("top", "middle") else self.size[1] - margin - surface.get_height()
         if place == "left" and self.weather.picture:
             y -= self.weather.picture.get_height()
         cr.set_source_surface(surface, x, y)

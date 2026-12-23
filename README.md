@@ -120,7 +120,8 @@ example `INTERVAL=30`. Then close the slideshow and start it again.
 | Setting | Default | Meaning |
 |---|---|---|
 | `INTERVAL` | 20 | Seconds per photo |
-| `CLOCK` | `yes` | Time and date in the bottom right corner |
+| `CLOCK` | `yes` | Time and date in the bottom right corner. `desktop` shows a large day name, date, time and the days of the week at the top instead, with [fonts you add yourself](docs/decisions.md#desktop-clock-drawn-again-instead-of-running-the-widgets) |
+| `CLOCK_SIZE` | 67 | Size of the `desktop` clock in percent |
 | `PHOTO_DATE` | `yes` | Date the photo was taken, bottom left, if the file has one |
 | `EFFECTS` | none | One or more, in quotes: `wipe`, `blinds` and `tiles` run at about 10 to 12 pictures per second. `fade`, `crossfade`, `slide` and `zoom` are choppy, at 2 to 4, unless the [graphics chip](#graphics-chip-experimental) is on |
 | `WEATHER_PLACE` | none | Town for the weather forecast in the bottom left corner, for example `WEATHER_PLACE=Budapest`, or a position like `47.50,19.04` |

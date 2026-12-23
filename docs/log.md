@@ -352,3 +352,8 @@
     chip's 64 MB memory block being full: the next run reported error 0x505, out of
     memory. Reduced photos are now made without extra copies, and the slideshow goes on
     after a second if the desktop does not ask for the next picture.
+- **Pictures:** the two generated test pictures on the tablet were replaced with 21
+  wallpapers from the owner's PC. They are not part of this repository.
+- **Desktop clock added** to both slideshows (`CLOCK=desktop`), in the style of the owner's
+  two KDE widgets ([decisions.md](decisions.md)). It needs about 0.05 s of drawing once a
+  minute, and the effects stayed about as fast as before.

@@ -88,6 +88,22 @@ for private use, and must be named as the source. That is why its name is in the
 hours of the day are left, it shows every second one. Without internet the last forecast
 stays, and it tries again every 3 minutes.
 
+## Desktop clock: drawn again instead of running the widgets
+The owner uses two KDE Plasma widgets on the PC, "Modern Clock" by Prayag Jain and "Petik"
+by zayronxio, and wanted them on the tablet. They only run inside Plasma, which is far too
+heavy for this tablet. `deskclock.py` draws the same look with the sizes and colours from
+the PC, at two thirds of the size. No code of the widgets is used. With `CLOCK=desktop` it
+replaces the clock in the corner, which would show the same twice.
+
+The fonts are not in this repository, because the license of Anurati is unclear. Without
+them the clock works but looks different. With both widgets installed on a PC (the last
+font comes from the package `noto-fonts` on Arch Linux):
+
+```bash
+ssh user@172.16.42.1 mkdir -p .local/share/fonts
+scp ~/.local/share/plasma/plasmoids/com.github.prayag2.modernclock/contents/fonts/* /usr/share/fonts/noto/NotoSans-Bold.ttf user@172.16.42.1:.local/share/fonts/
+```
+
 ## Prepared photos: JPG, and no copies of small ones
 Measured on the tablet with three test pictures, 1920 pixels wide:
 

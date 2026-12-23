@@ -23,6 +23,7 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GLib, Pango, PangoCairo
 
 import gltransitions
+import deskclock
 from weather import Weather
 
 KINDS = (".jpg", ".jpeg", ".png", ".webp")
@@ -468,7 +469,8 @@ class Slideshow:
         self.clock, self.clock_text = None, ""
         self.loop = GLib.MainLoop()
         GLib.timeout_add_seconds(max(1, round(REOPEN)), self.leave, 11)
-        if wanted("CLOCK", "yes"):
+        self.desk_clock = os.environ.get("CLOCK") == "desktop"
+        if self.desk_clock or wanted("CLOCK", "yes"):
             self.update_clock()
             GLib.timeout_add_seconds(1, self.update_clock)
         GLib.timeout_add_seconds(1, self.unstick)
@@ -617,7 +619,10 @@ class Slideshow:
             self.clock_text = shown
             day = f"{time.strftime('%A', now)} {now.tm_mday} {time.strftime('%B', now)}"
             self.free(self.clock)
-            self.clock = text([(shown, 44), (day, 20)], right=True) if shown else None
+            if shown and self.desk_clock:
+                self.clock = from_cairo(deskclock.picture(now))
+            else:
+                self.clock = text([(shown, 44), (day, 20)], right=True) if shown else None
             self.draw()
         return True
 
@@ -665,7 +670,7 @@ class Slideshow:
             else:
                 self.draw_text(self.photo.label, "left")
         self.draw_text(self.forecast, "corner")
-        self.draw_text(self.clock, "right")
+        self.draw_text(self.clock, "middle" if self.desk_clock else "right")
         self.draw_text(self.name, "top")
         self.waiting = time.monotonic()
         self.chip.request()
@@ -690,7 +695,9 @@ class Slideshow:
             return
         margin = MARGIN // 2 if place == "corner" else MARGIN
         x = self.size[0] - margin - picture.size[0] if place == "right" else margin
-        y = margin if place == "top" else self.size[1] - margin - picture.size[1]
+        if place == "middle":
+            x = (self.size[0] - picture.size[0]) // 2
+        y = margin if place in ("top", "middle") else self.size[1] - margin - picture.size[1]
         if place == "left" and self.forecast:
             y -= self.forecast.size[1]
         self.chip.draw(picture, x=x, y=y, light=alpha, blend=True)
