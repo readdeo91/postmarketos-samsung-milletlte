@@ -409,3 +409,87 @@
     `eff.sh`. The graphics chip test scripts now expect the new slideshow.
 - **Order of the transitions:** it was random already, each once before any repeats. The
   last one of a round can no longer come first in the next.
+- **SD card prepared** (8 GB): one exFAT partition named `PHOTOS`, so that Windows can use it
+  too. It was formatted on the PC, and a test file was written and read back. The tablet's
+  kernel has the exFAT driver, and the hardware description includes the card slot. Not
+  tried in the tablet yet, and nothing mounts the card for the slideshow so far.
+- **SD card could not be read in the tablet.** It was detected, but dropped out several times
+  and then every read failed (`error -110`, `Card stuck being busy`, `recovery failed!`). The
+  same card worked in the PC.
+  - Cause: the slot's power supply `l18` never asked for more current, so it stayed at
+    "0 mA requested". That was enough to detect the card, not to read it. The supply of the
+    internal storage (`l17`) has the needed setting, the card's did not. The Wi-Fi model's
+    description, which this port is based on, lacks it too.
+  - Fix: `regulator-system-load` and `regulator-allow-set-load` for `l18`, as in the Lumia
+    phones with this chip, and `regulator-allow-set-load` for the signal supply `l21`, as in
+    some Motorola and HTC phones.
+  - Tested in a system started from memory: 200 MB read at 21 MB/s without an error, with
+    800 mA requested for `l18`. A restart and the fix came together, so the restart alone
+    could have helped. The requested current makes the fix the likelier reason.
+  - The fix is in the hardware description, the kernel patch and the port generator.
+  - Installed in the tablet's `/boot` and `/usr/share/dtb` the same day. The new file differs
+    from the old one only in these three lines. The old one is kept as
+    `/boot/qcom-msm8926-samsung-milletlte.dtb.before-card`. Not tried yet: a normal restart.
+- **SD card as input for photos.** `setup-card.sh` opens a card named `PHOTOS` read-only at
+  `/media/photo-card` and prepares its photos when it is put in. `setup.sh` now calls it.
+  The tablet's `input_folder` is now that folder, and the results still go to
+  `/srv/photos/converted` on the internal storage.
+  - Read-only, so that pulling the card out cannot damage it.
+  - The card holds 392 photos and one video, which is skipped. All 392 were prepared in
+    27 minutes, none is damaged, and together they take 702 MB instead of 1.3 GB. The wallpapers left the
+    slideshow, as they are not on the card. They are still in `~/photo-input`.
+  - The importer now skips hidden folders and `$RECYCLE.BIN`, which Windows leaves on cards.
+- **Screen brightness:** Linux accepted every value, but the screen did not change. The
+  backlight chip was set to follow a signal from the panel and ignored Linux. Setting its
+  mode from `0x80` to `0x85` in the running system fixed it, and the owner saw the screen dim.
+  Details in [backlight.md](backlight.md). Then added to the hardware description, with 128
+  as the brightness at startup, and installed in `/boot`. Not tried yet: a restart with it.
+- **Light sensor:** Samsung's hardware description, found in the backup of the recovery
+  partition, lists a TMD3782 at address `0x39`. This port leaves it out.
+- **Brightness menu:** `brightness-change.sh` in the tablet's home folder changes the
+  brightness from the command line. Every choice was tested on the tablet with a stand-in
+  file. Changing the real screen with it was not tried yet, as that needs the restart.
+- **Normal restart with both fixes:** the installed system started by itself. The card was
+  opened and read at 22 MB/s, the backlight chip was in the new mode at 128, and the
+  slideshow came back with the photos from the card. The graphics chip is off, so it uses the
+  simple transitions.
+- **Card pulled out and put back** while the slideshow ran: the tablet opened the card again
+  by itself and read it at 22 MB/s. The slideshow kept running and all 392 prepared photos
+  stayed. Not tried yet: putting it back with new photos on it.
+- **Switching the screen off and on:** `screen.sh off` and `on` in the tablet's home folder.
+  They set the brightness to 0 and back, as the driver ignores `bl_power`. A udev rule lets
+  the normal user do this without a password. Run on the tablet: 128, then 0 for 10 seconds,
+  then 128 again, with the slideshow running all the time.
+- **Light sensor searched for, not found.** Tried directly on its wires, then in a system
+  started from memory with its bus and all its power supplies on. Nothing answered. It is
+  missing or broken in this tablet, so there is no automatic brightness. The first test wrongly
+  seemed to find it. Details in [backlight.md](backlight.md#light-sensor).
+- **SSH key:** the owner's PC can log in without the tablet password. Tested with a new
+  connection that only allowed the key. `sudo` still asks. `tablet-login.sh` now uses a key if
+  there is one.
+- **Startup brightness:** the menu can save the current brightness for every start (`d`).
+  Tested by saving 40%, changing the brightness and restarting the desktop: it came back at
+  40%. Not tried yet with a restart of the whole tablet.
+- **Light sensor, second try:** the owner reconnected the sensor's cable and closed the
+  tablet. In the same test system it still did not answer.
+- **Light sensor, third try:** every address on its bus and the usual ones on the other buses.
+  The known chips answered, so the search works, but no light sensor did. Samsung's driver
+  uses the same three supplies as the test. What is left is the cable, the connector or the
+  sensor itself.
+- **Battery ran empty, then the departures were missing** (24 December). The restart was not the
+  cause: the slideshow, network, clock and key were fine. BKK answered normally with an empty
+  list, because on Christmas Eve the lines near the frame stop in the afternoon and start again
+  early the next morning. The panel is hidden when nothing leaves in the next 90 minutes.
+  Checked by asking BKK for other times of the day and for the city centre: both had
+  departures. Nothing was changed.
+- **Row of weekdays removed** from the everyday slideshow, as the owner asked:
+  `weekdays = false` under `[widgets]` in the tablet's `config.toml`. The setting already
+  existed, so the code did not change. The day, date and time stay. The demo still shows the row.
+- **Power button switches the screen off and on.** labwc runs `screen.sh toggle` when the
+  button is pressed. Nothing used the button on the desktop before. Tested with simulated
+  presses sent through VNC: 63, 0, 63, also when held for 3 seconds, with the slideshow running
+  all the time. The real button works too: right after the tests the tablet logged several
+  switches that no test had sent, and the button's own interrupt counter was at 12.
+- **No dark start:** the desktop now switches the light on when it starts, because a shutdown
+  with the screen off saves brightness 0. The command was tested, a full restart not yet.
+- `setup.sh` now also installs `screen.sh`, `brightness-change.sh` and the rule for them.

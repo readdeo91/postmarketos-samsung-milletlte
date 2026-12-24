@@ -41,13 +41,16 @@ and Linux 6.16.12.
 | Boot from internal storage | Works |
 | System upgrade (`apk upgrade`) | Works, tested on 2026-12-23 |
 | Screen and backlight | Works, using the bootloader's screen setup (`simpledrm`) |
+| Changing the brightness | Works, see [backlight.md](docs/backlight.md) |
 | Wi-Fi | Works |
+| SD card (exFAT) | Works for reading, tested on 2026-12-24 |
 | Charging | Works |
 | USB networking | Works |
 | Graphics acceleration | Off by default. Works in a temporary test, see [Graphics chip](#graphics-chip-experimental) |
 | Battery level | Not supported |
 | Touchscreen | Disabled on purpose, not tested |
 | Cellular | Disabled on purpose, not tested |
+| Light sensor | Listed by Samsung, but does not respond on the tested tablet |
 | Sound, Bluetooth, cameras | Not tested |
 
 ## Before you start
@@ -149,6 +152,16 @@ scp -r tools/desktop user@TABLET-IP:setup
 ssh user@TABLET-IP sh setup/install-slideshow.sh
 ```
 
+### Logging in without the password
+
+Add your computer's SSH key to the tablet once. `ssh` and `scp` then no longer ask for the
+tablet password; `sudo` on the tablet still does. If you have no key yet, create one with
+`ssh-keygen` first.
+
+```bash
+ssh-copy-id user@TABLET-IP
+```
+
 ## Adding photos
 
 Photos live in `/srv/photos` on the tablet. The slideshow shows **JPG, PNG and WebP**
@@ -193,6 +206,27 @@ after 12 hours. To do it right away:
 ```bash
 ssh user@TABLET-IP 'cd .local/share/photoframe-slideshow && python3 -m photoframe.importer'
 ```
+
+### Photos from an SD card
+
+The tablet can take the photos from an SD card instead of `photo-input`. It prepares them
+the same way and stores the results on the internal storage.
+
+1. Format the card as exFAT or FAT32 and name it `PHOTOS`. **This erases the card.**
+2. Copy the photos onto it, subfolders included, and put it in the tablet.
+3. In `~/.config/photoframe-slideshow/config.toml` on the tablet, set:
+
+   ```toml
+   input_folder = "/media/photo-card"
+   ```
+
+- The card is opened read-only at `/media/photo-card`, so nothing on it is changed.
+- Putting the card in also starts preparing its photos. Large ones take about 5 seconds
+  each.
+- Without the card, the slideshow keeps showing the photos that were already prepared.
+- Photos deleted from the card are removed from the slideshow when the card is back in.
+  The same goes for photos prepared from `photo-input` before the switch. An empty card
+  removes nothing.
 
 ### Removing photos
 
