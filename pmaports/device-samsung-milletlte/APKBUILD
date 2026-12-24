@@ -2,7 +2,7 @@
 pkgname=device-samsung-milletlte
 pkgdesc="Samsung Galaxy Tab 4 8.0 LTE"
 pkgver=2
-pkgrel=0
+pkgrel=1
 url="https://postmarketos.org"
 license="MIT AND BSD-3-Clause"
 arch="armv7"
@@ -39,5 +39,5 @@ sha512sums="
 402073b8434c72ac3f7c327c46c40625bce9ba4d6b5ece0c220c560449107650d835052483e6ff29b1ab23467faa618feb4f065c2c809a3e824a528c0666c771  deviceinfo
 a721d179181806fe39d26f48b2a1fe2e01fc6e775ad51c48739504e6221eab1a0c63e27b0753af0092131ca2b33c0cc042d743b2bcd842ea1ffbab1d81f6c7f1  kernel-cmdline.conf
 452f01b939b5fc21e2dc22514c8d51e09c9ef51ae56958928a3892b0e26cb40eed93d61ddcfc61c9f63ba6882ad40d025a97cfd86832548c2fc2d8128d4a63a0  modules-initfs
-2e5cb729ef7613d06349ac98cf84f9a2daaa27d1013bc34123b3e5efd0c3c28b51602de86e46109af3150df98bac9eb4c4f058acd9eafe5a66b6e9059869faba  qcom-msm8926-samsung-milletlte.dts
+fc523b6eddf44f725d7e91ea365832f8b6d7396da978e0ee834b59f8a9e78061e291905921f76e530531b711cdb508bde339a02c835f12b83ed8645fa917571a  qcom-msm8926-samsung-milletlte.dts
 "

@@ -15,7 +15,7 @@ new file mode 100644
 index 0000000..84aef79
 --- /dev/null
 +++ b/arch/arm/boot/dts/qcom/qcom-msm8926-samsung-milletlte.dts
-@@ -0,0 +1,609 @@
+@@ -0,0 +1,616 @@
 +// SPDX-License-Identifier: BSD-3-Clause
 +/*
 + * Copyright (c) 2022, Matti Lehtimäki <matti.lehtimaki@gmail.com>
@@ -121,8 +121,9 @@ index 0000000..84aef79
 +			reg = <0x2c>;
 +			enable-supply = <&reg_backlight_vddio>;
 +
-+			dev-ctrl = /bits/ 8 <0x80>;
-+			init-brt = /bits/ 8 <0x3f>;
++			/* Brightness from the register, not from the panel's signal */
++			dev-ctrl = /bits/ 8 <0x85>;
++			init-brt = /bits/ 8 <0x80>;
 +
 +			/*
 +			 * Change transition duration: 200ms, Change
@@ -471,6 +472,10 @@ index 0000000..84aef79
 +		pm8226_l18: l18 {
 +			regulator-min-microvolt = <2950000>;
 +			regulator-max-microvolt = <2950000>;
++
++			/* Without this the card is found but cannot be read */
++			regulator-system-load = <200000>;
++			regulator-allow-set-load;
 +		};
 +
 +		pm8226_l19: l19 {
@@ -486,6 +491,8 @@ index 0000000..84aef79
 +		pm8226_l21: l21 {
 +			regulator-min-microvolt = <1800000>;
 +			regulator-max-microvolt = <2950000>;
++
++			regulator-allow-set-load;
 +		};
 +
 +		pm8226_l22: l22 {

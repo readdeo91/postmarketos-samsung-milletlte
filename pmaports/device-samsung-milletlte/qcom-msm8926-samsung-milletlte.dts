@@ -1554,8 +1554,8 @@
    compatible = "ti,lp8556";
    reg = <0x2c>;
    enable-supply = <&reg_backlight_vddio>;
-   dev-ctrl = /bits/ 8 <0x80>;
-   init-brt = /bits/ 8 <0x3f>;
+   dev-ctrl = /bits/ 8 <0x85>;
+   init-brt = /bits/ 8 <0x80>;
    rom-a3h {
     rom-addr = /bits/ 8 <0xa3>;
     rom-val = /bits/ 8 <0x5e>;
@@ -1814,6 +1814,8 @@
   pm8226_l18: l18 {
    regulator-min-microvolt = <2950000>;
    regulator-max-microvolt = <2950000>;
+   regulator-system-load = <200000>;
+   regulator-allow-set-load;
   };
   pm8226_l19: l19 {
    regulator-min-microvolt = <2850000>;
@@ -1826,6 +1828,7 @@
   pm8226_l21: l21 {
    regulator-min-microvolt = <1800000>;
    regulator-max-microvolt = <2950000>;
+   regulator-allow-set-load;
   };
   pm8226_l22: l22 {
    regulator-min-microvolt = <1800000>;

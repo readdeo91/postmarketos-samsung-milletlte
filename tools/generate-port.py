@@ -14,6 +14,12 @@ rep('pins = "gpio74";','pins = "gpio56";')
 # only knows GPIO 0-116 and the charger then fails to start. It is optional.
 rep('\t\tinterrupts-extended = <&tlmm 115 IRQ_TYPE_EDGE_FALLING>;\n\n\t\tpinctrl-0 = <&charger_int_default_state>;\n\t\tpinctrl-names = "default";\n','\t\t/* Interrupt is GPIO 119, which pinctrl-msm8226 does not support */\n')
 s,n=re.subn(r'\tcharger_int_default_state: .*?\n\t\};\n\n','',s,count=1,flags=re.S); assert n==1
+# Backlight: brightness from the register instead of the panel's signal, start at half
+rep('\t\t\tdev-ctrl = /bits/ 8 <0x80>;\n\t\t\tinit-brt = /bits/ 8 <0x3f>;\n','\t\t\t/* Brightness from the register, not from the panel\'s signal */\n\t\t\tdev-ctrl = /bits/ 8 <0x85>;\n\t\t\tinit-brt = /bits/ 8 <0x80>;\n')
+# Card slot: ask for enough power. Without this the card is found but cannot be read
+for l,lo,new in (('l18','2950000','\t\t\t/* Without this the card is found but cannot be read */\n\t\t\tregulator-system-load = <200000>;\n'),('l21','1800000','')):
+    a=f'\t\tpm8226_{l}: {l} {{\n\t\t\tregulator-min-microvolt = <{lo}>;\n\t\t\tregulator-max-microvolt = <2950000>;\n'
+    rep(a,a+'\n'+new+'\t\t\tregulator-allow-set-load;\n')
 regions=[('','framebuffer@3200000',0x03200000,0x800000),('mpss_region: ','mpss@8000000',0x08000000,0x5100000),
 ('mba_region: ','mba@d100000',0x0d100000,0x100000),('wcnss_region: ','wcnss@d200000',0x0d200000,0x700000),
 ('adsp_region: ','adsp@dc00000',0x0dc00000,0x1900000),('','venus@f500000',0x0f500000,0x400000),
