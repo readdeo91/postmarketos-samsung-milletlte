@@ -1,0 +1,13 @@
+#!/bin/sh
+# Started by udev when a card named PHOTOS is put in or taken out (90-photo-card.rules).
+# Opens it read-only, so it can be pulled out at any time, and has its photos prepared.
+at=/media/photo-card
+umount -l "$at" 2>/dev/null
+[ "$1" = add ] || exit 0
+mkdir -p "$at"
+mount -o ro,nosuid,nodev,noexec "$2" "$at" || exit 1
+# While the tablet starts, the slideshow does this itself when it opens
+pgrep -x labwc >/dev/null || exit 0
+setsid su user -c 'cd /home/user/.local/share/photoframe-slideshow &&
+	HOME=/home/user XDG_RUNTIME_DIR=/run/photodesktop PYTHONDONTWRITEBYTECODE=1 \
+	exec python3 -m photoframe.importer' </dev/null >>/var/log/photodesktop.log 2>&1 &

@@ -5,6 +5,8 @@ TRANSFORM=270
 [ -r "$HOME/.config/photodesktop.conf" ] && . "$HOME/.config/photodesktop.conf"
 out=$(wlr-randr | sed -n '1s/ .*//p')
 wlr-randr --output "$out" --transform "$TRANSFORM"
+# A shutdown with the screen off must not leave it dark at the next start
+[ -x "$HOME/screen.sh" ] && "$HOME/screen.sh" on
 # VNC only listens inside the tablet; it is reached through SSH.
 ( while :; do wayvnc 127.0.0.1 5900; sleep 3; done ) &
 vnc=$!

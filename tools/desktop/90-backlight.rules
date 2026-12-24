@@ -1,0 +1,2 @@
+# Lets the slideshow's user change the brightness and switch the screen off without a password
+SUBSYSTEM=="backlight", ACTION=="add|change", KERNEL=="lcd-backlight", RUN+="/bin/chgrp user /sys/class/backlight/%k/brightness", RUN+="/bin/chmod 664 /sys/class/backlight/%k/brightness"

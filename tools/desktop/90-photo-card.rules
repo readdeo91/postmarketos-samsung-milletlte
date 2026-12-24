@@ -1,0 +1,2 @@
+SUBSYSTEM=="block", ACTION=="add", ENV{ID_FS_LABEL}=="PHOTOS", RUN+="/usr/local/bin/photo-card add $devnode"
+SUBSYSTEM=="block", ACTION=="remove", ENV{ID_FS_LABEL}=="PHOTOS", RUN+="/usr/local/bin/photo-card remove"

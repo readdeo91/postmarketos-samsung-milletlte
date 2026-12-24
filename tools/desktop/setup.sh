@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs on the tablet as root: charging fix, Wi-Fi, desktop, VNC, restart.
+# Runs on the tablet as root: charging and SD card fix, Wi-Fi, desktop, VNC, restart.
 # Usage: sudo sh setup.sh "Wi-Fi name" [keyboard layout]     (safe to run again)
 # Without a layout, the one already set is kept, or "us" the first time.
 cd "$(dirname "$0")" || exit 1
@@ -8,7 +8,7 @@ put() { install -D -m "$1" -o "$2" -g "$2" "$3" "$4" || die "could not write $4"
 name=qcom-msm8926-samsung-milletlte.dtb
 H=/home/user
 
-echo "1/5 Charging fix and picture rotation"
+echo "1/5 Charging and SD card fix, picture rotation"
 sha256sum -c dtb.sha256 || die "damaged file"
 [ -e /boot/$name.old ] || cp /boot/$name /boot/$name.old || die "no backup possible"
 cp $name /usr/share/dtb/$name && cp $name /boot/$name.new && sync &&
@@ -48,9 +48,15 @@ for f in photodesktop-session photodesktop-start; do
 	put 755 user $f $H/.local/bin/$f
 done
 su user -c 'HOME=/home/user sh ./install-slideshow.sh' || die "the slideshow was not installed"
+sh ./setup-card.sh || die "SD card support was not installed"
+sh ./setup-screen.sh || die "the screen switch was not installed"
+put 755 user screen.sh $H/screen.sh
+put 755 user brightness-change.sh $H/brightness-change.sh
 put 644 user xfce4-power-manager.xml $H/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-power-manager.xml
-# Hide the mouse pointer when the slideshow opens; moving the mouse shows it again
-sed 's|^</labwc_config>|  <windowRules>\n    <windowRule title="Photo slideshow"><action name="HideCursor"/></windowRule>\n  </windowRules>\n&|' \
+# The power button switches the screen off and on. The mouse pointer hides when the
+# slideshow opens; moving the mouse shows it again
+sed -e 's|^  </keyboard>|    <keybind key="XF86PowerOff"><action name="Execute" command="/home/user/screen.sh toggle"/></keybind>\n&|' \
+	-e 's|^</labwc_config>|  <windowRules>\n    <windowRule title="Photo slideshow"><action name="HideCursor"/></windowRule>\n  </windowRules>\n&|' \
 	/usr/share/xfce4/labwc/labwc-rc.xml > rc.xml
 put 644 user rc.xml $H/.config/xfce4/labwc/rc.xml
 layout=${2:-$(sed -n 's/^XKB_DEFAULT_LAYOUT=//p' $H/.config/xfce4/labwc/environment 2>/dev/null)}
